@@ -485,6 +485,9 @@ def seed_data():
     if User.query.count() > 0:
         return
     
+    import random
+    from datetime import timedelta
+    
     admin = User(username='admin', role='admin', full_name='Administrator')
     admin.set_password('admin123')
     
@@ -492,46 +495,58 @@ def seed_data():
                    photo_url='https://ui-avatars.com/api/?name=Gerda+Planner&background=6366f1&color=fff')
     planner.set_password('gerda123')
     
-    inspector1 = User(username='inspector1', role='inspector', full_name='John Inspector',
-                      photo_url='https://ui-avatars.com/api/?name=John+Inspector&background=10b981&color=fff')
+    inspector1 = User(username='inspector1', role='inspector', full_name='Jan de Vries',
+                      photo_url='https://ui-avatars.com/api/?name=Jan+de+Vries&background=10b981&color=fff')
     inspector1.set_password('inspect123')
     
-    inspector2 = User(username='inspector2', role='inspector', full_name='Sarah Inspector',
-                      photo_url='https://ui-avatars.com/api/?name=Sarah+Inspector&background=10b981&color=fff')
+    inspector2 = User(username='inspector2', role='inspector', full_name='Pieter Bakker',
+                      photo_url='https://ui-avatars.com/api/?name=Pieter+Bakker&background=10b981&color=fff')
     inspector2.set_password('inspect123')
     
     workers = [
-        User(username='worker_a', role='worker', full_name='Alex Worker',
-             photo_url='https://ui-avatars.com/api/?name=Alex+Worker&background=f59e0b&color=fff'),
-        User(username='worker_b', role='worker', full_name='Bob Worker',
-             photo_url='https://ui-avatars.com/api/?name=Bob+Worker&background=f59e0b&color=fff'),
-        User(username='worker_c', role='worker', full_name='Carol Worker',
-             photo_url='https://ui-avatars.com/api/?name=Carol+Worker&background=f59e0b&color=fff'),
-        User(username='worker_d', role='worker', full_name='David Worker',
-             photo_url='https://ui-avatars.com/api/?name=David+Worker&background=f59e0b&color=fff')
+        User(username='worker_a', role='worker', full_name='Marco Jansen',
+             photo_url='https://ui-avatars.com/api/?name=Marco+Jansen&background=f59e0b&color=fff'),
+        User(username='worker_b', role='worker', full_name='Thomas van Dijk',
+             photo_url='https://ui-avatars.com/api/?name=Thomas+van+Dijk&background=3b82f6&color=fff'),
+        User(username='worker_c', role='worker', full_name='Erik Visser',
+             photo_url='https://ui-avatars.com/api/?name=Erik+Visser&background=ef4444&color=fff'),
+        User(username='worker_d', role='worker', full_name='Kees de Boer',
+             photo_url='https://ui-avatars.com/api/?name=Kees+de+Boer&background=8b5cf6&color=fff'),
+        User(username='worker_e', role='worker', full_name='Willem Smit',
+             photo_url='https://ui-avatars.com/api/?name=Willem+Smit&background=ec4899&color=fff'),
+        User(username='worker_f', role='worker', full_name='Henk Mulder',
+             photo_url='https://ui-avatars.com/api/?name=Henk+Mulder&background=14b8a6&color=fff')
     ]
     for w in workers:
         w.set_password('worker123')
     
     questions = [
-        Question(text='Technical Quality of Insulation', type='scale_1_10', weight=3, is_active=True),
-        Question(text='Cleanliness of Work Area', type='scale_1_10', weight=2, is_active=True),
-        Question(text='Safety Compliance', type='boolean', weight=3, is_active=True),
-        Question(text='Material Usage Efficiency', type='scale_1_10', weight=2, is_active=True),
-        Question(text='Additional Comments', type='text', weight=0, is_active=True)
+        Question(text='Technische Kwaliteit Isolatie', type='scale_1_10', weight=3, is_active=True),
+        Question(text='Netheid Werkplek', type='scale_1_10', weight=2, is_active=True),
+        Question(text='Veiligheidsvoorschriften Nageleefd', type='boolean', weight=3, is_active=True),
+        Question(text='Materiaalgebruik Efficientie', type='scale_1_10', weight=2, is_active=True),
+        Question(text='Aanvullende Opmerkingen', type='text', weight=0, is_active=True)
     ]
     
-    customers = [
-        Customer(name='Smith Residence', address='123 Oak Street, Springfield', status='pending'),
-        Customer(name='Johnson Family', address='456 Maple Avenue, Riverside', status='pending'),
-        Customer(name='Williams House', address='789 Pine Road, Lakewood', status='pending'),
-        Customer(name='Brown Estate', address='321 Elm Boulevard, Hillside', status='pending'),
-        Customer(name='Davis Property', address='654 Cedar Lane, Greenfield', status='pending'),
-        Customer(name='Miller Home', address='987 Birch Court, Oakdale', status='pending'),
-        Customer(name='Wilson Residence', address='147 Spruce Drive, Meadowbrook', status='pending'),
-        Customer(name='Moore Family', address='258 Willow Way, Sunnyvale', status='pending'),
-        Customer(name='Taylor House', address='369 Aspen Circle, Fairview', status='pending'),
-        Customer(name='Anderson Property', address='741 Redwood Path, Clearwater', status='pending')
+    customers_inspected = [
+        Customer(name='Fam. De Jong', address='Kerkstraat 15, Amsterdam', status='inspected'),
+        Customer(name='Fam. Pietersen', address='Dorpsweg 42, Rotterdam', status='inspected'),
+        Customer(name='Fam. Van den Berg', address='Hoofdstraat 8, Utrecht', status='inspected'),
+        Customer(name='Fam. Vermeer', address='Molenweg 23, Den Haag', status='inspected'),
+        Customer(name='Fam. Bos', address='Stationsstraat 67, Eindhoven', status='inspected'),
+        Customer(name='Fam. Dijkstra', address='Parkweg 12, Groningen', status='inspected'),
+        Customer(name='Fam. Hendriks', address='Laan van Meerdervoort 89, Den Haag', status='inspected'),
+        Customer(name='Fam. Willems', address='Bergstraat 34, Maastricht', status='inspected'),
+        Customer(name='Fam. Kuiper', address='Zeeweg 56, Haarlem', status='inspected'),
+        Customer(name='Fam. Dekker', address='Bosweg 78, Arnhem', status='inspected')
+    ]
+    
+    customers_pending = [
+        Customer(name='Fam. Van Leeuwen', address='Tulpenstraat 11, Leiden', status='pending'),
+        Customer(name='Fam. Brouwer', address='Rozenweg 22, Delft', status='pending'),
+        Customer(name='Fam. Meijer', address='Eikenlaan 33, Amersfoort', status='pending'),
+        Customer(name='Fam. Huisman', address='Berkstraat 44, Tilburg', status='pending'),
+        Customer(name='Fam. Peeters', address='Wilgenlaan 55, Breda', status='pending')
     ]
     
     db.session.add(admin)
@@ -542,11 +557,86 @@ def seed_data():
         db.session.add(w)
     for q in questions:
         db.session.add(q)
-    for c in customers:
+    for c in customers_inspected:
+        db.session.add(c)
+    for c in customers_pending:
         db.session.add(c)
     
     db.session.commit()
-    print("Seed data created successfully!")
+    
+    all_workers = User.query.filter_by(role='worker').all()
+    all_questions = Question.query.all()
+    inspectors = [inspector1, inspector2]
+    
+    inspection_data = [
+        {'customer_idx': 0, 'workers': [0, 1], 'scores': [9, 8, True, 9], 'inspector': 0, 'days_ago': 14},
+        {'customer_idx': 1, 'workers': [2, 3], 'scores': [7, 6, True, 7], 'inspector': 1, 'days_ago': 12},
+        {'customer_idx': 2, 'workers': [0, 2], 'scores': [8, 9, True, 8], 'inspector': 0, 'days_ago': 10},
+        {'customer_idx': 3, 'workers': [1, 4], 'scores': [6, 5, False, 6], 'inspector': 1, 'days_ago': 9},
+        {'customer_idx': 4, 'workers': [3, 5], 'scores': [9, 9, True, 10], 'inspector': 0, 'days_ago': 7},
+        {'customer_idx': 5, 'workers': [0, 5], 'scores': [8, 7, True, 8], 'inspector': 1, 'days_ago': 5},
+        {'customer_idx': 6, 'workers': [1, 2], 'scores': [7, 8, True, 7], 'inspector': 0, 'days_ago': 4},
+        {'customer_idx': 7, 'workers': [4, 5], 'scores': [5, 4, False, 5], 'inspector': 1, 'days_ago': 3},
+        {'customer_idx': 8, 'workers': [0, 3], 'scores': [10, 9, True, 9], 'inspector': 0, 'days_ago': 2},
+        {'customer_idx': 9, 'workers': [2, 4], 'scores': [8, 8, True, 8], 'inspector': 1, 'days_ago': 1}
+    ]
+    
+    comments = [
+        'Uitstekend werk, zeer tevreden klant.',
+        'Netjes afgewerkt, kleine verbeterpunten besproken.',
+        'Professioneel uitgevoerd.',
+        'Materiaal kon efficienter gebruikt worden.',
+        'Topkwaliteit, klant zeer tevreden!',
+        'Goed werk, op tijd afgerond.',
+        'Prima resultaat.',
+        'Enkele punten voor verbetering vatbaar.',
+        'Perfecte isolatie, vakkundig werk.',
+        'Goede teamwork, nette afwerking.'
+    ]
+    
+    for idx, data in enumerate(inspection_data):
+        customer = customers_inspected[data['customer_idx']]
+        customer.assigned_inspector_id = inspectors[data['inspector']].id
+        
+        total_score = 0
+        max_score = 0
+        
+        inspection = Inspection(
+            customer_id=customer.id,
+            inspector_id=inspectors[data['inspector']].id,
+            date_created=datetime.utcnow() - timedelta(days=data['days_ago'])
+        )
+        db.session.add(inspection)
+        db.session.flush()
+        
+        score_idx = 0
+        for q in all_questions:
+            if q.type == 'scale_1_10':
+                score = data['scores'][score_idx]
+                answer = Answer(inspection_id=inspection.id, question_id=q.id, score_value=score)
+                total_score += score * q.weight
+                max_score += 10 * q.weight
+                score_idx += 1
+            elif q.type == 'boolean':
+                is_yes = data['scores'][score_idx]
+                score = 10 if is_yes else 0
+                answer = Answer(inspection_id=inspection.id, question_id=q.id, score_value=score)
+                total_score += score * q.weight
+                max_score += 10 * q.weight
+                score_idx += 1
+            else:
+                answer = Answer(inspection_id=inspection.id, question_id=q.id, text_value=comments[idx])
+            db.session.add(answer)
+        
+        if max_score > 0:
+            inspection.total_score = (total_score / max_score) * 100
+        
+        for worker_idx in data['workers']:
+            team_member = InspectionTeam(inspection_id=inspection.id, worker_id=all_workers[worker_idx].id)
+            db.session.add(team_member)
+    
+    db.session.commit()
+    print("Seed data with 6 workers and 10 completed inspections created successfully!")
 
 with app.app_context():
     db.create_all()

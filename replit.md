@@ -45,16 +45,26 @@ A comprehensive web application for tracking quality inspections of insulation w
 - **Worker**: View leaderboard only
 
 ## Demo Accounts
-| Role | Username | Password |
-|------|----------|----------|
-| Admin | admin | admin123 |
-| Planner | gerda | gerda123 |
-| Inspector | inspector1 | inspect123 |
-| Inspector | inspector2 | inspect123 |
-| Worker | worker_a | worker123 |
-| Worker | worker_b | worker123 |
-| Worker | worker_c | worker123 |
-| Worker | worker_d | worker123 |
+| Role | Username | Password | Name |
+|------|----------|----------|------|
+| Admin | admin | admin123 | Administrator |
+| Planner | gerda | gerda123 | Gerda Planner |
+| Inspector | inspector1 | inspect123 | Jan de Vries |
+| Inspector | inspector2 | inspect123 | Pieter Bakker |
+| Worker | worker_a | worker123 | Marco Jansen |
+| Worker | worker_b | worker123 | Thomas van Dijk |
+| Worker | worker_c | worker123 | Erik Visser |
+| Worker | worker_d | worker123 | Kees de Boer |
+| Worker | worker_e | worker123 | Willem Smit |
+| Worker | worker_f | worker123 | Henk Mulder |
+
+## Seed Data
+The application comes pre-loaded with:
+- 6 workers with Dutch names
+- 10 completed inspections with varying scores
+- 5 pending customers (ready to be assigned)
+- 5 inspection questions (Dutch)
+- Team combinations for leaderboard and analysis
 
 ## Key Features
 - Role-based access control
@@ -73,4 +83,5 @@ python app.py
 The application runs on http://0.0.0.0:5000
 
 ## Recent Changes
+- December 22, 2025: Added 6 workers and 10 completed inspections with Dutch names and realistic scores
 - December 22, 2025: Initial implementation with all core features
