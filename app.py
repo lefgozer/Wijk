@@ -468,18 +468,38 @@ def team_analysis():
 @app.route('/api/dashboard-stats')
 @login_required
 def api_dashboard_stats():
-    question_stats = db.session.query(
-        Question.text,
-        db.func.avg(Answer.score_value).label('avg_score')
-    ).join(Answer, Question.id == Answer.question_id)\
-     .filter(Question.type != 'text')\
-     .group_by(Question.id)\
-     .all()
+    worker_id = request.args.get('worker_id', type=int)
+    
+    if worker_id:
+        question_stats = db.session.query(
+            Question.text,
+            db.func.avg(Answer.score_value).label('avg_score')
+        ).join(Answer, Question.id == Answer.question_id)\
+         .join(Inspection, Answer.inspection_id == Inspection.id)\
+         .join(InspectionTeam, Inspection.id == InspectionTeam.inspection_id)\
+         .filter(Question.type != 'text')\
+         .filter(InspectionTeam.worker_id == worker_id)\
+         .group_by(Question.id)\
+         .all()
+    else:
+        question_stats = db.session.query(
+            Question.text,
+            db.func.avg(Answer.score_value).label('avg_score')
+        ).join(Answer, Question.id == Answer.question_id)\
+         .filter(Question.type != 'text')\
+         .group_by(Question.id)\
+         .all()
     
     return jsonify({
         'labels': [q.text[:30] for q in question_stats],
         'data': [round(q.avg_score or 0, 1) for q in question_stats]
     })
+
+@app.route('/api/workers')
+@login_required
+def api_workers():
+    workers = User.query.filter_by(role='worker').all()
+    return jsonify([{'id': w.id, 'name': w.full_name} for w in workers])
 
 def seed_data():
     if User.query.count() > 0:
