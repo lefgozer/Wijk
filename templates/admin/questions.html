@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Manage Questions - Quality Control{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">Manage Questions</h1>
+        <p class="text-gray-500">Configure inspection questions</p>
+    </div>
+    <a href="{{ url_for('admin_add_question') }}" class="bg-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition flex items-center gap-2">
+        <i class="fas fa-plus"></i>
+        Add Question
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Question</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Type</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Weight</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
+                <th class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for question in questions %}
+            <tr class="hover:bg-gray-50 transition">
+                <td class="px-6 py-4">
+                    <span class="font-medium text-gray-800">{{ question.text }}</span>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-medium
+                        {% if question.type == 'scale_1_10' %}bg-blue-100 text-blue-700
+                        {% elif question.type == 'boolean' %}bg-purple-100 text-purple-700
+                        {% else %}bg-gray-100 text-gray-700{% endif %}">
+                        {{ question.type|replace('_', ' ')|title }}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-gray-500">{{ question.weight }}x</td>
+                <td class="px-6 py-4">
+                    {% if question.is_active %}
+                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">Active</span>
+                    {% else %}
+                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-500">Inactive</span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4 text-right">
+                    <a href="{{ url_for('admin_edit_question', question_id=question.id) }}" class="text-indigo-600 hover:text-indigo-800 mr-3">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <form action="{{ url_for('admin_delete_question', question_id=question.id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this question?')">
+                        <button type="submit" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

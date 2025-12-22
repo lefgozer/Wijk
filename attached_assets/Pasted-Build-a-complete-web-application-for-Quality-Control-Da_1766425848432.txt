@@ -1,0 +1,63 @@
+Build a complete web application for "Quality Control & Dashboards for Insulation Teams". 
+
+**Role & Goal:** You are an expert Full Stack Python Developer. Build a robust Flask application with a professional UI using TailwindCSS. The goal is to track quality inspections of insulation work, rate employees, and visualize performance in real-time.
+
+**Tech Stack:**
+- Backend: Python (Flask)
+- Database: SQLite (via SQLAlchemy)
+- Frontend: HTML templates with Jinja2, TailwindCSS (CDN), and Chart.js for dashboards.
+- Authentication: Flask-Login (Role-based access control).
+
+**Database Models (Strict Requirements):**
+1. **User**: id, username, password_hash, role (options: 'admin', 'planner', 'inspector', 'worker'), full_name, photo_url.
+2. **Customer**: id, name, address, status (options: 'pending', 'assigned', 'inspected'), assigned_inspector_id (ForeignKey to User).
+3. **Question**: id, text, type (scale_1_10, boolean, text), weight (integer), is_active (bool). -> *Allows dynamic creation of questions.*
+4. **Inspection**: id, customer_id, inspector_id, date_created, total_score.
+5. **InspectionTeam**: id, inspection_id, worker_id. -> *Crucial: Links multiple workers (e.g., Pair A+B) to a single inspection.*
+6. **Answer**: id, inspection_id, question_id, score_value (int), text_value (string).
+
+**Core Features & Workflows:**
+
+1. **Authentication & Roles:**
+   - **Admin**: Can manage Users and add/edit Questions (CRUD). Can see everything.
+   - **Planner (e.g., Gerda)**: 
+     - Dashboard with a list of Customers.
+     - Capability to upload a CSV file (columns: Name, Address) to bulk import customers.
+     - Action to Assign a Customer to an Inspector.
+   - **Inspector**: 
+     - Sees "My Assigned Tasks".
+     - Opens a task -> Enters the form.
+     - **CRITICAL**: In the form, the Inspector MUST select which Workers (multi-select) performed the job (e.g., Worker A and Worker B).
+     - Fills in the answers based on the active Questions in the database. 
+     - Submits inspection.
+   - **Worker**: Can only view the Leaderboard dashboard.
+
+2. **The Logic (Scoring):**
+   - Calculate scores based on the Answer values multiplied by Question weight.
+   - Assign these scores to *all* workers linked to that specific Inspection.
+
+3. **Dashboards (The "Wow" Factor):**
+   - **Live Feed**: Show the 5 most recent inspections card-style.
+   - **Leaderboard (Individual)**: Ranking of Workers based on average score. Show Name + Photo.
+   - **Team Analysis (Couples)**: Calculate average scores for specific combinations of workers (e.g., "How do A and B perform when working together?").
+   - **Question Performance**: A bar chart showing average score per Question (to identify weak points like "Cleanliness" vs "Technical Quality").
+
+**UI/UX Requirements:**
+- Use a clean, modern dashboard layout with a sidebar.
+- Use bright colors for high scores, alert colors for low scores.
+- Make the Inspection Form mobile-friendly (large buttons).
+- Include a "Seed Data" script to automatically create:
+   - 1 Admin, 1 Planner (Gerda), 2 Inspectors, 4 Workers.
+   - 5 Example Questions.
+   - 10 Dummy Customers.
+
+**Step-by-step Implementation Plan:**
+1. Setup Flask app structure and SQLite DB.
+2. Create the Database Models.
+3. Implement Auth (Login/Logout) and Roles.
+4. Build the CSV Import and Planner assignment logic.
+5. Build the Dynamic Inspection Form (handling flexible questions and worker selection).
+6. Build the Analytics/Dashboard logic (complex queries for team scoring).
+7. Create the HTML templates with TailwindCSS.
+
+Start by coding the models and the initial setup.

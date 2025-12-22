@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Quality Control Dashboard{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .sidebar-link.active { background-color: rgba(99, 102, 241, 0.2); border-left: 3px solid #6366f1; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    {% if current_user.is_authenticated %}
+    <div class="flex">
+        <aside class="w-64 bg-gray-800 min-h-screen fixed left-0 top-0">
+            <div class="p-4 border-b border-gray-700">
+                <h1 class="text-white text-xl font-bold flex items-center gap-2">
+                    <i class="fas fa-shield-alt text-indigo-400"></i>
+                    QC Dashboard
+                </h1>
+            </div>
+            <nav class="p-4">
+                <a href="{{ url_for('dashboard') }}" class="sidebar-link flex items-center gap-3 text-gray-300 hover:text-white p-3 rounded-lg mb-2 hover:bg-gray-700 transition {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+                <a href="{{ url_for('leaderboard') }}" class="sidebar-link flex items-center gap-3 text-gray-300 hover:text-white p-3 rounded-lg mb-2 hover:bg-gray-700 transition {% if request.endpoint == 'leaderboard' %}active{% endif %}">
+                    <i class="fas fa-trophy"></i>
+                    Leaderboard
+                </a>
+                {% if current_user.role in ['admin', 'planner', 'inspector'] %}
+                <a href="{{ url_for('team_analysis') }}" class="sidebar-link flex items-center gap-3 text-gray-300 hover:text-white p-3 rounded-lg mb-2 hover:bg-gray-700 transition {% if request.endpoint == 'team_analysis' %}active{% endif %}">
+                    <i class="fas fa-users"></i>
+                    Team Analysis
+                </a>
+                {% endif %}
+                {% if current_user.role in ['admin', 'planner'] %}
+                <div class="mt-6 mb-2 text-xs uppercase text-gray-500 font-semibold">Planning</div>
+                <a href="{{ url_for('planner_customers') }}" class="sidebar-link flex items-center gap-3 text-gray-300 hover:text-white p-3 rounded-lg mb-2 hover:bg-gray-700 transition {% if request.endpoint == 'planner_customers' %}active{% endif %}">
+                    <i class="fas fa-building"></i>
+                    Customers
+                </a>
+                {% endif %}
+                {% if current_user.role in ['admin', 'inspector'] %}
+                <div class="mt-6 mb-2 text-xs uppercase text-gray-500 font-semibold">Inspection</div>
+                <a href="{{ url_for('inspector_tasks') }}" class="sidebar-link flex items-center gap-3 text-gray-300 hover:text-white p-3 rounded-lg mb-2 hover:bg-gray-700 transition {% if request.endpoint == 'inspector_tasks' %}active{% endif %}">
+                    <i class="fas fa-clipboard-check"></i>
+                    My Tasks
+                </a>
+                {% endif %}
+                {% if current_user.role == 'admin' %}
+                <div class="mt-6 mb-2 text-xs uppercase text-gray-500 font-semibold">Admin</div>
+                <a href="{{ url_for('admin_users') }}" class="sidebar-link flex items-center gap-3 text-gray-300 hover:text-white p-3 rounded-lg mb-2 hover:bg-gray-700 transition {% if request.endpoint == 'admin_users' %}active{% endif %}">
+                    <i class="fas fa-user-cog"></i>
+                    Users
+                </a>
+                <a href="{{ url_for('admin_questions') }}" class="sidebar-link flex items-center gap-3 text-gray-300 hover:text-white p-3 rounded-lg mb-2 hover:bg-gray-700 transition {% if request.endpoint == 'admin_questions' %}active{% endif %}">
+                    <i class="fas fa-question-circle"></i>
+                    Questions
+                </a>
+                {% endif %}
+            </nav>
+            <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-700">
+                <div class="flex items-center gap-3 text-gray-300 mb-3">
+                    <img src="{{ current_user.photo_url or 'https://ui-avatars.com/api/?name=' + current_user.full_name }}" class="w-10 h-10 rounded-full">
+                    <div>
+                        <p class="text-sm font-medium">{{ current_user.full_name }}</p>
+                        <p class="text-xs text-gray-500 capitalize">{{ current_user.role }}</p>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="flex items-center gap-2 text-red-400 hover:text-red-300 text-sm">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </div>
+        </aside>
+        <main class="ml-64 flex-1 p-8">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="mb-4 p-4 rounded-lg {% if category == 'error' %}bg-red-100 text-red-700 border border-red-300{% elif category == 'success' %}bg-green-100 text-green-700 border border-green-300{% else %}bg-blue-100 text-blue-700 border border-blue-300{% endif %}">
+                            <i class="fas {% if category == 'error' %}fa-exclamation-circle{% elif category == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %} mr-2"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+    <main class="min-h-screen flex items-center justify-center">
+        {% block auth_content %}{% endblock %}
+    </main>
+    {% endif %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>
