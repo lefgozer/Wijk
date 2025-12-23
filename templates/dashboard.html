@@ -2,79 +2,79 @@
 {% block title %}Dashboard - Quality Control{% endblock %}
 
 {% block content %}
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-800">Dashboard</h1>
-    <p class="text-gray-500">Quality Control Overview</p>
+<div class="mb-6 md:mb-8">
+    <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Dashboard</h1>
+    <p class="text-gray-500 text-sm md:text-base">Quality Control Overview</p>
 </div>
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-    <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-indigo-500">
+<div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-6 md:mb-8">
+    <div class="bg-white rounded-xl shadow-sm p-3 md:p-6 border-l-4 border-indigo-500">
         <div class="flex items-center justify-between">
-            <div>
-                <p class="text-gray-500 text-sm">Total Customers</p>
-                <p class="text-3xl font-bold text-gray-800">{{ stats.total_customers }}</p>
+            <div class="min-w-0 flex-1">
+                <p class="text-gray-500 text-xs md:text-sm truncate">Klanten</p>
+                <p class="text-xl md:text-3xl font-bold text-gray-800">{{ stats.total_customers }}</p>
             </div>
-            <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
-                <i class="fas fa-building text-indigo-600"></i>
+            <div class="w-8 h-8 md:w-12 md:h-12 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 ml-2">
+                <i class="fas fa-building text-indigo-600 text-sm md:text-base"></i>
             </div>
         </div>
     </div>
-    <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-yellow-500">
+    <div class="bg-white rounded-xl shadow-sm p-3 md:p-6 border-l-4 border-yellow-500">
         <div class="flex items-center justify-between">
-            <div>
-                <p class="text-gray-500 text-sm">Pending</p>
-                <p class="text-3xl font-bold text-gray-800">{{ stats.pending_customers }}</p>
+            <div class="min-w-0 flex-1">
+                <p class="text-gray-500 text-xs md:text-sm truncate">Wachtend</p>
+                <p class="text-xl md:text-3xl font-bold text-gray-800">{{ stats.pending_customers }}</p>
             </div>
-            <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
-                <i class="fas fa-clock text-yellow-600"></i>
+            <div class="w-8 h-8 md:w-12 md:h-12 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0 ml-2">
+                <i class="fas fa-clock text-yellow-600 text-sm md:text-base"></i>
             </div>
         </div>
     </div>
-    <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-green-500">
+    <div class="bg-white rounded-xl shadow-sm p-3 md:p-6 border-l-4 border-green-500">
         <div class="flex items-center justify-between">
-            <div>
-                <p class="text-gray-500 text-sm">Inspections</p>
-                <p class="text-3xl font-bold text-gray-800">{{ stats.total_inspections }}</p>
+            <div class="min-w-0 flex-1">
+                <p class="text-gray-500 text-xs md:text-sm truncate">Inspecties</p>
+                <p class="text-xl md:text-3xl font-bold text-gray-800">{{ stats.total_inspections }}</p>
             </div>
-            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                <i class="fas fa-clipboard-check text-green-600"></i>
+            <div class="w-8 h-8 md:w-12 md:h-12 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0 ml-2">
+                <i class="fas fa-clipboard-check text-green-600 text-sm md:text-base"></i>
             </div>
         </div>
     </div>
-    <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-purple-500">
+    <div class="bg-white rounded-xl shadow-sm p-3 md:p-6 border-l-4 border-purple-500">
         <div class="flex items-center justify-between">
-            <div>
-                <p class="text-gray-500 text-sm">Workers</p>
-                <p class="text-3xl font-bold text-gray-800">{{ stats.total_workers }}</p>
+            <div class="min-w-0 flex-1">
+                <p class="text-gray-500 text-xs md:text-sm truncate">Medewerkers</p>
+                <p class="text-xl md:text-3xl font-bold text-gray-800">{{ stats.total_workers }}</p>
             </div>
-            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                <i class="fas fa-hard-hat text-purple-600"></i>
+            <div class="w-8 h-8 md:w-12 md:h-12 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0 ml-2">
+                <i class="fas fa-hard-hat text-purple-600 text-sm md:text-base"></i>
             </div>
         </div>
     </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-    <div class="bg-white rounded-xl shadow-sm p-6">
-        <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
+    <div class="bg-white rounded-xl shadow-sm p-4 md:p-6">
+        <h2 class="text-lg md:text-xl font-bold text-gray-800 mb-3 md:mb-4 flex items-center gap-2">
             <i class="fas fa-stream text-indigo-500"></i>
-            Recent Inspections
+            Recente Inspecties
         </h2>
         {% if recent_inspections %}
-        <div class="space-y-4">
+        <div class="space-y-3 md:space-y-4">
             {% for inspection in recent_inspections %}
-            <div class="border rounded-lg p-4 hover:shadow-md transition">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="font-semibold text-gray-800">{{ inspection.customer.name }}</h3>
-                    <span class="px-3 py-1 rounded-full text-sm font-medium {% if inspection.total_score >= 80 %}bg-green-100 text-green-700{% elif inspection.total_score >= 60 %}bg-yellow-100 text-yellow-700{% else %}bg-red-100 text-red-700{% endif %}">
+            <div class="border rounded-lg p-3 md:p-4 hover:shadow-md transition">
+                <div class="flex items-center justify-between mb-2 gap-2">
+                    <h3 class="font-semibold text-gray-800 text-sm md:text-base truncate">{{ inspection.customer.name }}</h3>
+                    <span class="px-2 md:px-3 py-1 rounded-full text-xs md:text-sm font-medium flex-shrink-0 {% if inspection.total_score >= 80 %}bg-green-100 text-green-700{% elif inspection.total_score >= 60 %}bg-yellow-100 text-yellow-700{% else %}bg-red-100 text-red-700{% endif %}">
                         {{ "%.1f"|format(inspection.total_score) }}%
                     </span>
                 </div>
-                <p class="text-sm text-gray-500 mb-2">{{ inspection.customer.address }}</p>
-                <div class="flex items-center gap-4 text-xs text-gray-400">
-                    <span><i class="fas fa-user mr-1"></i>{{ inspection.inspector.full_name }}</span>
-                    <span><i class="fas fa-calendar mr-1"></i>{{ inspection.date_created.strftime('%b %d, %Y') }}</span>
-                    <span><i class="fas fa-users mr-1"></i>{{ inspection.team_members|length }} workers</span>
+                <p class="text-xs md:text-sm text-gray-500 mb-2 truncate">{{ inspection.customer.address }}</p>
+                <div class="flex flex-wrap items-center gap-2 md:gap-4 text-xs text-gray-400">
+                    <span class="truncate"><i class="fas fa-user mr-1"></i>{{ inspection.inspector.full_name.split()[0] }}</span>
+                    <span><i class="fas fa-calendar mr-1"></i>{{ inspection.date_created.strftime('%d/%m') }}</span>
+                    <span><i class="fas fa-users mr-1"></i>{{ inspection.team_members|length }}</span>
                 </div>
             </div>
             {% endfor %}
@@ -82,34 +82,34 @@
         {% else %}
         <div class="text-center py-8 text-gray-400">
             <i class="fas fa-inbox text-4xl mb-2"></i>
-            <p>No inspections yet</p>
+            <p>Nog geen inspecties</p>
         </div>
         {% endif %}
     </div>
     
-    <div class="bg-white rounded-xl shadow-sm p-6">
-        <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+    <div class="bg-white rounded-xl shadow-sm p-4 md:p-6">
+        <h2 class="text-lg md:text-xl font-bold text-gray-800 mb-3 md:mb-4 flex items-center gap-2">
             <i class="fas fa-trophy text-yellow-500"></i>
-            Top Workers
+            Top Medewerkers
         </h2>
         {% if worker_scores %}
-        <div class="space-y-3">
+        <div class="space-y-2 md:space-y-3">
             {% for worker in worker_scores[:5] %}
-            <div class="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition">
-                <div class="relative">
+            <div class="flex items-center gap-2 md:gap-4 p-2 md:p-3 rounded-lg hover:bg-gray-50 transition">
+                <div class="relative flex-shrink-0">
                     {% if loop.index <= 3 %}
-                    <div class="absolute -top-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold {% if loop.index == 1 %}bg-yellow-400 text-yellow-900{% elif loop.index == 2 %}bg-gray-300 text-gray-700{% else %}bg-orange-400 text-orange-900{% endif %}">
+                    <div class="absolute -top-1 -right-1 w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center text-xs font-bold {% if loop.index == 1 %}bg-yellow-400 text-yellow-900{% elif loop.index == 2 %}bg-gray-300 text-gray-700{% else %}bg-orange-400 text-orange-900{% endif %}">
                         {{ loop.index }}
                     </div>
                     {% endif %}
-                    <img src="{{ worker.photo_url or 'https://ui-avatars.com/api/?name=' + worker.full_name }}" class="w-12 h-12 rounded-full">
+                    <img src="{{ worker.photo_url or 'https://ui-avatars.com/api/?name=' + worker.full_name }}" class="w-10 h-10 md:w-12 md:h-12 rounded-full">
                 </div>
-                <div class="flex-1">
-                    <p class="font-medium text-gray-800">{{ worker.full_name }}</p>
-                    <p class="text-xs text-gray-500">{{ worker.inspection_count }} inspections</p>
+                <div class="flex-1 min-w-0">
+                    <p class="font-medium text-gray-800 text-sm md:text-base truncate">{{ worker.full_name }}</p>
+                    <p class="text-xs text-gray-500">{{ worker.inspection_count }} inspecties</p>
                 </div>
-                <div class="text-right">
-                    <span class="text-lg font-bold {% if worker.avg_score >= 80 %}text-green-600{% elif worker.avg_score >= 60 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                <div class="text-right flex-shrink-0">
+                    <span class="text-base md:text-lg font-bold {% if worker.avg_score >= 80 %}text-green-600{% elif worker.avg_score >= 60 %}text-yellow-600{% else %}text-red-600{% endif %}">
                         {{ "%.1f"|format(worker.avg_score) }}%
                     </span>
                 </div>
@@ -119,27 +119,27 @@
         {% else %}
         <div class="text-center py-8 text-gray-400">
             <i class="fas fa-medal text-4xl mb-2"></i>
-            <p>No worker scores yet</p>
+            <p>Nog geen scores</p>
         </div>
         {% endif %}
     </div>
 </div>
 
-<div class="mt-8 bg-white rounded-xl shadow-sm p-6">
-    <div class="flex items-center justify-between mb-4">
-        <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+<div class="mt-4 md:mt-8 bg-white rounded-xl shadow-sm p-4 md:p-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+        <h2 class="text-lg md:text-xl font-bold text-gray-800 flex items-center gap-2">
             <i class="fas fa-chart-bar text-blue-500"></i>
-            Question Performance
+            Vraag Prestaties
         </h2>
-        <div class="flex items-center gap-3">
-            <label class="text-sm text-gray-600">Filter:</label>
-            <select id="workerFilter" class="px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm">
+        <div class="flex items-center gap-2">
+            <label class="text-xs md:text-sm text-gray-600">Filter:</label>
+            <select id="workerFilter" class="flex-1 md:flex-none px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm">
                 <option value="">Bedrijfsgemiddelde</option>
             </select>
         </div>
     </div>
-    <div id="chartTitle" class="text-sm text-gray-500 mb-2">Gemiddelde scores voor alle medewerkers</div>
-    <div class="h-64">
+    <div id="chartTitle" class="text-xs md:text-sm text-gray-500 mb-2">Gemiddelde scores voor alle medewerkers</div>
+    <div class="h-48 md:h-64">
         <canvas id="questionChart"></canvas>
     </div>
 </div>
