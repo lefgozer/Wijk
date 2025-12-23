@@ -2,39 +2,50 @@
 {% block title %}Leaderboard - Quality Control{% endblock %}
 
 {% block content %}
-<div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-800">Worker Leaderboard</h1>
-    <p class="text-gray-500">Individual performance rankings</p>
+<div class="mb-4 md:mb-8">
+    <h1 class="text-xl md:text-3xl font-bold text-gray-800">Leaderboard</h1>
+    <p class="text-gray-500 text-sm md:text-base">Prestatie ranking</p>
 </div>
 
 {% if worker_scores %}
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+<div class="space-y-2 md:space-y-0 md:grid md:grid-cols-3 md:gap-6 mb-4 md:mb-8">
     {% for worker in worker_scores[:3] %}
-    <div class="bg-white rounded-xl shadow-lg p-6 text-center {% if loop.index == 1 %}border-2 border-yellow-400 transform md:-translate-y-4{% endif %}">
-        <div class="relative inline-block mb-4">
+    <div class="bg-white rounded-lg shadow-sm p-3 md:p-6 flex items-center md:flex-col md:text-center gap-3 md:gap-0 {% if loop.index == 1 %}border-l-4 md:border-l-0 md:border-2 border-yellow-400 md:transform md:-translate-y-4{% endif %}">
+        <div class="relative flex-shrink-0 md:mb-4">
             <img src="{{ worker.photo_url or 'https://ui-avatars.com/api/?name=' + worker.full_name + '&size=128' }}" 
-                 class="w-24 h-24 rounded-full mx-auto border-4 {% if loop.index == 1 %}border-yellow-400{% elif loop.index == 2 %}border-gray-300{% else %}border-orange-400{% endif %}">
-            <div class="absolute -bottom-2 left-1/2 transform -translate-x-1/2">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold {% if loop.index == 1 %}bg-yellow-400 text-yellow-900{% elif loop.index == 2 %}bg-gray-300 text-gray-700{% else %}bg-orange-400 text-orange-900{% endif %}">
+                 class="w-12 h-12 md:w-24 md:h-24 rounded-full border-2 md:border-4 {% if loop.index == 1 %}border-yellow-400{% elif loop.index == 2 %}border-gray-300{% else %}border-orange-400{% endif %}">
+            <div class="absolute -bottom-1 -right-1 md:-bottom-2 md:left-1/2 md:transform md:-translate-x-1/2 md:right-auto">
+                <span class="inline-flex items-center justify-center w-5 h-5 md:w-8 md:h-8 rounded-full text-xs md:text-sm font-bold {% if loop.index == 1 %}bg-yellow-400 text-yellow-900{% elif loop.index == 2 %}bg-gray-300 text-gray-700{% else %}bg-orange-400 text-orange-900{% endif %}">
                     {{ loop.index }}
                 </span>
             </div>
         </div>
-        <h3 class="text-xl font-bold text-gray-800 mb-1">{{ worker.full_name }}</h3>
-        <p class="text-sm text-gray-500 mb-4">{{ worker.inspection_count }} inspections</p>
-        <div class="text-4xl font-bold {% if worker.avg_score >= 80 %}text-green-600{% elif worker.avg_score >= 60 %}text-yellow-600{% else %}text-red-600{% endif %}">
-            {{ "%.1f"|format(worker.avg_score) }}%
+        <div class="flex-1 min-w-0 md:flex-none">
+            <h3 class="text-sm md:text-xl font-bold text-gray-800 truncate">{{ worker.full_name }}</h3>
+            <p class="text-xs text-gray-500">{{ worker.inspection_count }} inspecties</p>
         </div>
-        <div class="mt-4 w-full bg-gray-200 rounded-full h-2">
-            <div class="h-2 rounded-full {% if worker.avg_score >= 80 %}bg-green-500{% elif worker.avg_score >= 60 %}bg-yellow-500{% else %}bg-red-500{% endif %}" style="width: {{ worker.avg_score }}%"></div>
+        <div class="text-lg md:text-4xl font-bold {% if worker.avg_score >= 80 %}text-green-600{% elif worker.avg_score >= 60 %}text-yellow-600{% else %}text-red-600{% endif %}">
+            {{ "%.0f"|format(worker.avg_score) }}%
         </div>
     </div>
     {% endfor %}
 </div>
 
 {% if worker_scores|length > 3 %}
-<div class="bg-white rounded-xl shadow-sm overflow-hidden">
-    <table class="w-full">
+<div class="bg-white rounded-lg shadow-sm p-3 md:p-0 md:overflow-hidden">
+    <div class="md:hidden space-y-1">
+        {% for worker in worker_scores[3:] %}
+        <div class="flex items-center py-2 border-b border-gray-100">
+            <span class="w-6 text-gray-400 text-sm">{{ loop.index + 3 }}</span>
+            <img src="{{ worker.photo_url or 'https://ui-avatars.com/api/?name=' + worker.full_name }}" class="w-8 h-8 rounded-full mx-2">
+            <p class="flex-1 text-sm font-medium text-gray-800 truncate">{{ worker.full_name }}</p>
+            <span class="text-sm font-bold {% if worker.avg_score >= 80 %}text-green-600{% elif worker.avg_score >= 60 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                {{ "%.0f"|format(worker.avg_score) }}%
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+    <table class="hidden md:table w-full">
         <thead class="bg-gray-50">
             <tr>
                 <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Rank</th>
