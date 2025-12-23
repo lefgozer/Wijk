@@ -9,12 +9,30 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         .sidebar-link.active { background-color: rgba(99, 102, 241, 0.2); border-left: 3px solid #6366f1; }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); transition: transform 0.3s ease-in-out; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0 !important; }
+        }
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
     {% if current_user.is_authenticated %}
-    <div class="flex">
-        <aside class="w-64 bg-gray-800 min-h-screen fixed left-0 top-0">
+    <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden md:hidden" onclick="toggleSidebar()"></div>
+    
+    <header class="md:hidden fixed top-0 left-0 right-0 bg-gray-800 z-30 px-4 py-3 flex items-center justify-between">
+        <button onclick="toggleSidebar()" class="text-white text-xl">
+            <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="text-white font-bold flex items-center gap-2">
+            <i class="fas fa-shield-alt text-indigo-400"></i>
+            QC Dashboard
+        </h1>
+        <div class="w-8"></div>
+    </header>
+    
+    <div class="flex pt-14 md:pt-0">
+        <aside id="sidebar" class="sidebar w-64 bg-gray-800 min-h-screen fixed left-0 top-0 z-50 md:translate-x-0">
             <div class="p-4 border-b border-gray-700">
                 <h1 class="text-white text-xl font-bold flex items-center gap-2">
                     <i class="fas fa-shield-alt text-indigo-400"></i>
@@ -76,7 +94,7 @@
                 </a>
             </div>
         </aside>
-        <main class="ml-64 flex-1 p-8">
+        <main class="main-content md:ml-64 flex-1 p-4 md:p-8">
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     {% for category, message in messages %}
@@ -90,6 +108,22 @@
             {% block content %}{% endblock %}
         </main>
     </div>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('hidden');
+        }
+        
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 768) {
+                    toggleSidebar();
+                }
+            });
+        });
+    </script>
     {% else %}
     <main class="min-h-screen flex items-center justify-center">
         {% block auth_content %}{% endblock %}
