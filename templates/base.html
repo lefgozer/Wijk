@@ -79,8 +79,21 @@
                     Questions
                 </a>
                 {% endif %}
+                <div class="mt-6 pt-4 border-t border-gray-700 md:hidden">
+                    <div class="flex items-center gap-3 text-gray-300 mb-3">
+                        <img src="{{ current_user.photo_url or 'https://ui-avatars.com/api/?name=' + current_user.full_name }}" class="w-10 h-10 rounded-full">
+                        <div>
+                            <p class="text-sm font-medium">{{ current_user.full_name }}</p>
+                            <p class="text-xs text-gray-500 capitalize">{{ current_user.role }}</p>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('logout') }}" class="flex items-center gap-2 text-red-400 hover:text-red-300 text-sm p-3 hover:bg-gray-700 rounded-lg">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </a>
+                </div>
             </nav>
-            <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-700">
+            <div class="hidden md:block absolute bottom-0 left-0 right-0 p-4 border-t border-gray-700">
                 <div class="flex items-center gap-3 text-gray-300 mb-3">
                     <img src="{{ current_user.photo_url or 'https://ui-avatars.com/api/?name=' + current_user.full_name }}" class="w-10 h-10 rounded-full">
                     <div>
