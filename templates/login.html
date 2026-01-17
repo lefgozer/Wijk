@@ -1,14 +1,12 @@
 {% extends 'base.html' %}
-{% block title %}Login - Quality Control{% endblock %}
+{% block title %}Login - Wijk Isolatie Quality Compass{% endblock %}
 
 {% block auth_content %}
 <div class="bg-white p-8 rounded-xl shadow-xl w-full max-w-md">
     <div class="text-center mb-8">
-        <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <i class="fas fa-shield-alt text-3xl text-indigo-600"></i>
-        </div>
-        <h1 class="text-2xl font-bold text-gray-800">Quality Control</h1>
-        <p class="text-gray-500">Insulation Teams Dashboard</p>
+        <img src="/static/logo-wijk-isolatie.png" alt="Wijk Isolatie" class="h-16 mx-auto mb-4">
+        <h1 class="text-2xl font-bold text-gray-800">Quality Compass</h1>
+        <p class="text-gray-500">Kwaliteitscontrole Dashboard</p>
     </div>
     
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -23,29 +21,19 @@
     
     <form method="POST" class="space-y-4">
         <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Gebruikersnaam</label>
             <input type="text" name="username" required 
-                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition">
+                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-lime-500 focus:border-transparent transition">
         </div>
         <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Wachtwoord</label>
             <input type="password" name="password" required
-                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition">
+                   class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-lime-500 focus:border-transparent transition">
         </div>
-        <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition">
+        <button type="submit" class="w-full py-3 rounded-lg font-semibold text-white transition" style="background-color: #9bc53d;" onmouseover="this.style.backgroundColor='#7aa32e'" onmouseout="this.style.backgroundColor='#9bc53d'">
             <i class="fas fa-sign-in-alt mr-2"></i>
-            Sign In
+            Inloggen
         </button>
     </form>
-    
-    <div class="mt-6 p-4 bg-gray-50 rounded-lg">
-        <p class="text-xs text-gray-500 font-medium mb-2">Demo Accounts:</p>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-            <div><span class="text-gray-600">Admin:</span> admin / admin123</div>
-            <div><span class="text-gray-600">Planner:</span> gerda / gerda123</div>
-            <div><span class="text-gray-600">Inspector:</span> inspector1 / inspect123</div>
-            <div><span class="text-gray-600">Worker:</span> worker_a / worker123</div>
-        </div>
-    </div>
 </div>
 {% endblock %}

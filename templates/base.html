@@ -8,7 +8,17 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .sidebar-link.active { background-color: rgba(99, 102, 241, 0.2); border-left: 3px solid #6366f1; }
+        :root {
+            --wijk-green: #9bc53d;
+            --wijk-green-dark: #7aa32e;
+            --wijk-gray: #3d3d3d;
+            --wijk-gray-light: #4a4a4a;
+        }
+        .sidebar-link.active { background-color: rgba(155, 197, 61, 0.2); border-left: 3px solid #9bc53d; }
+        .bg-wijk-green { background-color: var(--wijk-green); }
+        .bg-wijk-green-dark { background-color: var(--wijk-gray); }
+        .text-wijk-green { color: var(--wijk-green); }
+        .hover\:bg-wijk-green:hover { background-color: var(--wijk-green-dark); }
         @media (max-width: 768px) {
             .sidebar { transform: translateX(-100%); transition: transform 0.3s ease-in-out; }
             .sidebar.open { transform: translateX(0); }
@@ -20,24 +30,19 @@
     {% if current_user.is_authenticated %}
     <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden md:hidden" onclick="toggleSidebar()"></div>
     
-    <header class="md:hidden fixed top-0 left-0 right-0 bg-gray-800 z-30 px-4 py-3 flex items-center justify-between">
+    <header class="md:hidden fixed top-0 left-0 right-0 bg-wijk-green-dark z-30 px-4 py-3 flex items-center justify-between">
         <button onclick="toggleSidebar()" class="text-white text-xl">
             <i class="fas fa-bars"></i>
         </button>
-        <h1 class="text-white font-bold flex items-center gap-2">
-            <i class="fas fa-shield-alt text-indigo-400"></i>
-            QC Dashboard
-        </h1>
+        <img src="/static/logo-wijk-isolatie.png" alt="Wijk Isolatie" class="h-8">
         <div class="w-8"></div>
     </header>
     
     <div class="pt-14 md:pt-0 w-full overflow-x-hidden md:flex">
-        <aside id="sidebar" class="sidebar w-64 bg-gray-800 min-h-screen fixed left-0 top-0 z-50 md:translate-x-0">
-            <div class="p-4 border-b border-gray-700">
-                <h1 class="text-white text-xl font-bold flex items-center gap-2">
-                    <i class="fas fa-shield-alt text-indigo-400"></i>
-                    QC Dashboard
-                </h1>
+        <aside id="sidebar" class="sidebar w-64 min-h-screen fixed left-0 top-0 z-50 md:translate-x-0" style="background-color: var(--wijk-gray);">
+            <div class="p-4 border-b border-gray-600">
+                <img src="/static/logo-wijk-isolatie.png" alt="Wijk Isolatie" class="h-10 mb-2">
+                <p class="text-wijk-green text-xs font-semibold">Quality Compass</p>
             </div>
             <nav class="p-4">
                 <a href="{{ url_for('dashboard') }}" class="sidebar-link flex items-center gap-3 text-gray-300 hover:text-white p-3 rounded-lg mb-2 hover:bg-gray-700 transition {% if request.endpoint == 'dashboard' %}active{% endif %}">
