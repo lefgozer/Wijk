@@ -38,6 +38,9 @@ class Customer(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False)
     address = db.Column(db.String(256), nullable=False)
+    phone = db.Column(db.String(20), nullable=True)
+    email = db.Column(db.String(120), nullable=True)
+    notes = db.Column(db.Text, nullable=True)
     status = db.Column(db.String(20), default='pending')  # pending, assigned, inspected
     assigned_inspector_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)
     
@@ -335,17 +338,55 @@ def planner_import_customers():
 def planner_add_customer():
     name = request.form.get('name', '').strip()
     address = request.form.get('address', '').strip()
+    phone = request.form.get('phone', '').strip()
+    email = request.form.get('email', '').strip()
+    notes = request.form.get('notes', '').strip()
     
     if not name or not address:
         flash('Vul zowel naam als adres in.', 'error')
         return redirect(url_for('planner_customers'))
     
-    customer = Customer(name=name, address=address, status='pending')
+    customer = Customer(name=name, address=address, phone=phone or None, email=email or None, notes=notes or None, status='pending')
     db.session.add(customer)
     db.session.commit()
     
     flash(f'Klant "{name}" is toegevoegd!', 'success')
     return redirect(url_for('planner_customers'))
+
+@app.route('/planner/customers/edit/<int:customer_id>', methods=['POST'])
+@login_required
+@role_required('admin', 'planner')
+def planner_edit_customer(customer_id):
+    customer = Customer.query.get_or_404(customer_id)
+    
+    customer.name = request.form.get('name', '').strip()
+    customer.address = request.form.get('address', '').strip()
+    customer.phone = request.form.get('phone', '').strip() or None
+    customer.email = request.form.get('email', '').strip() or None
+    customer.notes = request.form.get('notes', '').strip() or None
+    
+    if not customer.name or not customer.address:
+        flash('Vul zowel naam als adres in.', 'error')
+        return redirect(url_for('planner_customers'))
+    
+    db.session.commit()
+    flash(f'Klant "{customer.name}" is bijgewerkt!', 'success')
+    return redirect(url_for('planner_customers'))
+
+@app.route('/api/customers/<int:customer_id>')
+@login_required
+@role_required('admin', 'planner')
+def api_get_customer(customer_id):
+    customer = Customer.query.get_or_404(customer_id)
+    return {
+        'id': customer.id,
+        'name': customer.name,
+        'address': customer.address,
+        'phone': customer.phone or '',
+        'email': customer.email or '',
+        'notes': customer.notes or '',
+        'status': customer.status
+    }
 
 @app.route('/planner/customers/assign', methods=['POST'])
 @login_required
