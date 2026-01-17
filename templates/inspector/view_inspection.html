@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Inspectie Details - Quality Control{% endblock %}
+
+{% block content %}
+<div class="mb-4 md:mb-6">
+    <a href="{{ url_for('inspector_completed') }}" class="text-indigo-600 hover:text-indigo-800 text-sm mb-2 inline-block">
+        <i class="fas fa-arrow-left mr-1"></i> Terug naar overzicht
+    </a>
+    <h1 class="text-xl md:text-3xl font-bold text-gray-800">Inspectie Details</h1>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-4">
+        <div class="bg-white rounded-xl shadow-sm p-4 md:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-gray-800">Klantgegevens</h2>
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-check-circle text-green-500"></i>
+                    <span class="text-green-600 font-medium">Voltooid</span>
+                </div>
+            </div>
+            <div class="space-y-3">
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-user text-gray-400 mt-1"></i>
+                    <div>
+                        <p class="text-sm text-gray-500">Naam</p>
+                        <p class="font-medium text-gray-800">{{ inspection.customer.name }}</p>
+                    </div>
+                </div>
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-map-marker-alt text-gray-400 mt-1"></i>
+                    <div class="flex-1">
+                        <p class="text-sm text-gray-500">Adres</p>
+                        <p class="font-medium text-gray-800">{{ inspection.customer.address }}</p>
+                    </div>
+                    <button onclick="navigator.clipboard.writeText('{{ inspection.customer.address }}')" class="text-gray-400 hover:text-indigo-600 p-1">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+                {% if inspection.customer.phone %}
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-phone text-gray-400 mt-1"></i>
+                    <div>
+                        <p class="text-sm text-gray-500">Telefoon</p>
+                        <p class="font-medium text-gray-800">{{ inspection.customer.phone }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                {% if inspection.customer.email %}
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-envelope text-gray-400 mt-1"></i>
+                    <div>
+                        <p class="text-sm text-gray-500">E-mail</p>
+                        <p class="font-medium text-gray-800">{{ inspection.customer.email }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-calendar text-gray-400 mt-1"></i>
+                    <div>
+                        <p class="text-sm text-gray-500">Inspectiedatum</p>
+                        <p class="font-medium text-gray-800">{{ inspection.date_created.strftime('%d %B %Y om %H:%M') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm p-4 md:p-6">
+            <h2 class="text-lg font-bold text-gray-800 mb-4">Beoordelingen</h2>
+            <div class="space-y-4">
+                {% for answer in answers %}
+                <div class="border-b border-gray-100 pb-4 last:border-0 last:pb-0">
+                    <p class="text-gray-700 font-medium mb-2">{{ answer.question.text }}</p>
+                    {% if answer.question.type == 'scale_1_10' %}
+                    <div class="flex items-center gap-3">
+                        <div class="flex-1 bg-gray-200 rounded-full h-3">
+                            <div class="h-3 rounded-full {% if answer.score_value >= 8 %}bg-green-500{% elif answer.score_value >= 5 %}bg-yellow-500{% else %}bg-red-500{% endif %}" 
+                                 style="width: {{ answer.score_value * 10 }}%"></div>
+                        </div>
+                        <span class="text-lg font-bold {% if answer.score_value >= 8 %}text-green-600{% elif answer.score_value >= 5 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                            {{ answer.score_value }}/10
+                        </span>
+                    </div>
+                    {% elif answer.question.type == 'boolean' %}
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium {% if answer.score_value == 10 %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                        <i class="fas {% if answer.score_value == 10 %}fa-check{% else %}fa-times{% endif %}"></i>
+                        {% if answer.score_value == 10 %}Ja{% else %}Nee{% endif %}
+                    </span>
+                    {% else %}
+                    <p class="text-gray-600 bg-gray-50 p-3 rounded-lg">{{ answer.text_value or '-' }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-4">
+        <div class="bg-white rounded-xl shadow-sm p-4 md:p-6 text-center">
+            <p class="text-sm text-gray-500 mb-2">Totaalscore</p>
+            <div class="text-5xl font-bold mb-3 {% if inspection.total_score >= 80 %}text-green-600{% elif inspection.total_score >= 60 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                {{ "%.0f"|format(inspection.total_score) }}%
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3">
+                <div class="h-3 rounded-full {% if inspection.total_score >= 80 %}bg-green-500{% elif inspection.total_score >= 60 %}bg-yellow-500{% else %}bg-red-500{% endif %}" 
+                     style="width: {{ inspection.total_score }}%"></div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm p-4 md:p-6">
+            <h2 class="text-lg font-bold text-gray-800 mb-4">Team Leden</h2>
+            <div class="space-y-3">
+                {% for member in team_members %}
+                <div class="flex items-center gap-3">
+                    <img src="{{ member.worker.photo_url or 'https://ui-avatars.com/api/?name=' + member.worker.full_name }}" 
+                         class="w-10 h-10 rounded-full">
+                    <span class="font-medium text-gray-800">{{ member.worker.full_name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if inspection.customer.notes %}
+        <div class="bg-white rounded-xl shadow-sm p-4 md:p-6">
+            <h2 class="text-lg font-bold text-gray-800 mb-3">Klant Opmerkingen</h2>
+            <p class="text-gray-600 text-sm">{{ inspection.customer.notes }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

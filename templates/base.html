@@ -62,10 +62,14 @@
                 </a>
                 {% endif %}
                 {% if current_user.role in ['admin', 'inspector'] %}
-                <div class="mt-6 mb-2 text-xs uppercase text-gray-500 font-semibold">Inspection</div>
+                <div class="mt-6 mb-2 text-xs uppercase text-gray-500 font-semibold">Inspectie</div>
                 <a href="{{ url_for('inspector_tasks') }}" class="sidebar-link flex items-center gap-3 text-gray-300 hover:text-white p-3 rounded-lg mb-2 hover:bg-gray-700 transition {% if request.endpoint == 'inspector_tasks' %}active{% endif %}">
-                    <i class="fas fa-clipboard-check"></i>
-                    My Tasks
+                    <i class="fas fa-clipboard-list"></i>
+                    Mijn Taken
+                </a>
+                <a href="{{ url_for('inspector_completed') }}" class="sidebar-link flex items-center gap-3 text-gray-300 hover:text-white p-3 rounded-lg mb-2 hover:bg-gray-700 transition {% if request.endpoint in ['inspector_completed', 'inspector_view_inspection'] %}active{% endif %}">
+                    <i class="fas fa-check-circle"></i>
+                    Voltooide Inspecties
                 </a>
                 {% endif %}
                 {% if current_user.role == 'admin' %}

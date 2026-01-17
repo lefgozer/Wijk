@@ -479,10 +479,56 @@ def inspector_inspect(customer_id):
         customer.status = 'inspected'
         db.session.commit()
         
-        flash('Inspection submitted successfully!', 'success')
-        return redirect(url_for('inspector_tasks'))
+        flash('Inspectie succesvol opgeslagen!', 'success')
+        return redirect(url_for('inspector_completed'))
     
     return render_template('inspector/inspect.html', customer=customer, questions=questions, workers=workers)
+
+@app.route('/inspector/completed')
+@login_required
+@role_required('admin', 'inspector')
+def inspector_completed():
+    search = request.args.get('search', '').strip()
+    location = request.args.get('location', '').strip()
+    
+    query = Inspection.query.join(Customer)
+    
+    if current_user.role != 'admin':
+        query = query.filter(Inspection.inspector_id == current_user.id)
+    
+    if search:
+        query = query.filter(Customer.name.ilike(f'%{search}%'))
+    
+    if location:
+        query = query.filter(Customer.address.ilike(f'%{location}%'))
+    
+    inspections = query.order_by(Inspection.date_created.desc()).all()
+    
+    locations = db.session.query(Customer.address).join(Inspection).distinct().all()
+    unique_locations = set()
+    for loc in locations:
+        parts = loc[0].split(',')
+        if len(parts) > 1:
+            unique_locations.add(parts[-1].strip())
+        else:
+            unique_locations.add(parts[0].strip())
+    
+    return render_template('inspector/completed.html', inspections=inspections, locations=sorted(unique_locations), search=search, selected_location=location)
+
+@app.route('/inspector/inspection/<int:inspection_id>')
+@login_required
+@role_required('admin', 'inspector')
+def inspector_view_inspection(inspection_id):
+    inspection = Inspection.query.get_or_404(inspection_id)
+    
+    if current_user.role != 'admin' and inspection.inspector_id != current_user.id:
+        flash('Geen toegang tot deze inspectie.', 'error')
+        return redirect(url_for('inspector_completed'))
+    
+    answers = Answer.query.filter_by(inspection_id=inspection_id).all()
+    team_members = InspectionTeam.query.filter_by(inspection_id=inspection_id).all()
+    
+    return render_template('inspector/view_inspection.html', inspection=inspection, answers=answers, team_members=team_members)
 
 @app.route('/leaderboard')
 @login_required
