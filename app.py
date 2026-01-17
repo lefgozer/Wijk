@@ -546,30 +546,6 @@ def leaderboard():
     
     return render_template('leaderboard.html', worker_scores=worker_scores)
 
-@app.route('/team-analysis')
-@login_required
-@role_required('admin', 'planner', 'inspector')
-def team_analysis():
-    team_combinations = db.session.query(
-        db.func.group_concat(User.full_name).label('team_names'),
-        db.func.avg(Inspection.total_score).label('avg_score'),
-        db.func.count(Inspection.id).label('inspection_count')
-    ).select_from(InspectionTeam)\
-     .join(User, InspectionTeam.worker_id == User.id)\
-     .join(Inspection, InspectionTeam.inspection_id == Inspection.id)\
-     .group_by(InspectionTeam.inspection_id)\
-     .subquery()
-    
-    teams = db.session.query(
-        team_combinations.c.team_names,
-        db.func.avg(team_combinations.c.avg_score).label('avg_score'),
-        db.func.sum(team_combinations.c.inspection_count).label('total_inspections')
-    ).group_by(team_combinations.c.team_names)\
-     .order_by(db.desc('avg_score'))\
-     .all()
-    
-    return render_template('team_analysis.html', teams=teams)
-
 @app.route('/api/dashboard-stats')
 @login_required
 def api_dashboard_stats():
