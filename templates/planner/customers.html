@@ -72,7 +72,8 @@
     </div>
 </div>
 
-<form id="bulkDeleteForm" method="POST" action="{{ url_for('planner_bulk_delete_customers') }}">
+<form id="bulkDeleteForm" method="POST" action="{{ url_for('planner_bulk_delete_customers') }}" class="hidden"></form>
+
 <div class="bg-white rounded-xl shadow-sm overflow-hidden">
     <table class="w-full">
         <thead class="bg-gray-50">
@@ -91,7 +92,7 @@
             {% for customer in customers %}
             <tr class="hover:bg-gray-50 transition">
                 <td class="px-3 py-4" onclick="event.stopPropagation()">
-                    <input type="checkbox" name="customer_ids" value="{{ customer.id }}" class="customer-checkbox w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" onchange="updateBulkBar()">
+                    <input type="checkbox" data-customer-id="{{ customer.id }}" class="customer-checkbox w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" onchange="updateBulkBar()">
                 </td>
                 <td class="px-3 py-4 font-medium text-gray-800 cursor-pointer" onclick="openEditModal({{ customer.id }})">{{ customer.name }}</td>
                 <td class="px-3 py-4 text-gray-500 hidden md:table-cell cursor-pointer" onclick="openEditModal({{ customer.id }})">{{ customer.address }}</td>
@@ -135,7 +136,6 @@
         </tbody>
     </table>
 </div>
-</form>
 
 <div id="addModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
     <div class="bg-white rounded-xl shadow-xl p-6 md:p-8 max-w-md w-full max-h-[90vh] overflow-y-auto">
@@ -306,9 +306,23 @@ function deselectAll() {
 }
 
 function confirmBulkDelete() {
-    const count = document.querySelectorAll('.customer-checkbox:checked').length;
+    const checkboxes = document.querySelectorAll('.customer-checkbox:checked');
+    const count = checkboxes.length;
+    if (count === 0) return;
+    
     if (confirm(`Weet je zeker dat je ${count} klant(en) wilt verwijderen? Dit kan niet ongedaan worden gemaakt.`)) {
-        document.getElementById('bulkDeleteForm').submit();
+        const form = document.getElementById('bulkDeleteForm');
+        form.innerHTML = '';
+        
+        checkboxes.forEach(cb => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'customer_ids';
+            input.value = cb.dataset.customerId;
+            form.appendChild(input);
+        });
+        
+        form.submit();
     }
 }
 </script>
