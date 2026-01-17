@@ -41,8 +41,7 @@
     <div class="pt-14 md:pt-0 w-full overflow-x-hidden md:flex">
         <aside id="sidebar" class="sidebar w-64 min-h-screen fixed left-0 top-0 z-50 md:translate-x-0" style="background-color: var(--wijk-gray);">
             <div class="p-4 border-b border-gray-600">
-                <img src="/static/logo-wijk-isolatie.png" alt="Wijk Isolatie" class="h-10 mb-2">
-                <p class="text-wijk-green text-xs font-semibold">Quality Compass</p>
+                <img src="/static/logo-wijk-isolatie.png" alt="Wijk Isolatie" class="h-10">
             </div>
             <nav class="p-4">
                 <a href="{{ url_for('dashboard') }}" class="sidebar-link flex items-center gap-3 text-gray-300 hover:text-white p-3 rounded-lg mb-2 hover:bg-gray-700 transition {% if request.endpoint == 'dashboard' %}active{% endif %}">
