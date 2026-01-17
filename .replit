@@ -37,3 +37,8 @@ externalPort = 80
 deploymentTarget = "autoscale"
 build = ["echo", "No build needed"]
 run = ["gunicorn", "--bind=0.0.0.0:5000", "--reuse-port", "app:app"]
+
+[userenv]
+
+[userenv.production]
+DISABLE_SEED = "true"
