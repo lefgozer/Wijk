@@ -57,38 +57,60 @@
     </div>
 </div>
 
+<div id="bulkActionBar" class="hidden bg-indigo-600 text-white rounded-lg p-4 mb-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+        <span id="selectedCount">0</span> klant(en) geselecteerd
+    </div>
+    <div class="flex gap-2">
+        <button onclick="confirmBulkDelete()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition flex items-center gap-2">
+            <i class="fas fa-trash"></i>
+            Verwijderen
+        </button>
+        <button onclick="deselectAll()" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg font-medium transition">
+            Annuleren
+        </button>
+    </div>
+</div>
+
+<form id="bulkDeleteForm" method="POST" action="{{ url_for('planner_bulk_delete_customers') }}">
 <div class="bg-white rounded-xl shadow-sm overflow-hidden">
     <table class="w-full">
         <thead class="bg-gray-50">
             <tr>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Address</th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Inspector</th>
-                <th class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase">Action</th>
+                <th class="px-3 py-4 text-left">
+                    <input type="checkbox" id="selectAll" onclick="toggleSelectAll()" class="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                </th>
+                <th class="px-3 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Klant</th>
+                <th class="px-3 py-4 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Adres</th>
+                <th class="px-3 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
+                <th class="px-3 py-4 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Inspector</th>
+                <th class="px-3 py-4 text-right text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Actie</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-200">
             {% for customer in customers %}
-            <tr class="hover:bg-gray-50 transition cursor-pointer" onclick="openEditModal({{ customer.id }})">
-                <td class="px-6 py-4 font-medium text-gray-800">{{ customer.name }}</td>
-                <td class="px-6 py-4 text-gray-500">{{ customer.address }}</td>
-                <td class="px-6 py-4">
-                    <span class="px-3 py-1 rounded-full text-xs font-medium capitalize
+            <tr class="hover:bg-gray-50 transition">
+                <td class="px-3 py-4" onclick="event.stopPropagation()">
+                    <input type="checkbox" name="customer_ids" value="{{ customer.id }}" class="customer-checkbox w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" onchange="updateBulkBar()">
+                </td>
+                <td class="px-3 py-4 font-medium text-gray-800 cursor-pointer" onclick="openEditModal({{ customer.id }})">{{ customer.name }}</td>
+                <td class="px-3 py-4 text-gray-500 hidden md:table-cell cursor-pointer" onclick="openEditModal({{ customer.id }})">{{ customer.address }}</td>
+                <td class="px-3 py-4 cursor-pointer" onclick="openEditModal({{ customer.id }})">
+                    <span class="px-2 py-1 rounded-full text-xs font-medium capitalize
                         {% if customer.status == 'pending' %}bg-yellow-100 text-yellow-700
                         {% elif customer.status == 'assigned' %}bg-blue-100 text-blue-700
                         {% else %}bg-green-100 text-green-700{% endif %}">
                         {{ customer.status }}
                     </span>
                 </td>
-                <td class="px-6 py-4 text-gray-500">
+                <td class="px-3 py-4 text-gray-500 hidden md:table-cell">
                     {% if customer.assigned_inspector %}
                         {{ customer.assigned_inspector.full_name }}
                     {% else %}
-                        <span class="text-gray-400">Not assigned</span>
+                        <span class="text-gray-400">-</span>
                     {% endif %}
                 </td>
-                <td class="px-6 py-4 text-right" onclick="event.stopPropagation()">
+                <td class="px-3 py-4 text-right hidden md:table-cell" onclick="event.stopPropagation()">
                     {% if customer.status == 'pending' %}
                     <form method="POST" action="{{ url_for('planner_assign_customer') }}" class="inline-flex items-center gap-2">
                         <input type="hidden" name="customer_id" value="{{ customer.id }}">
@@ -113,6 +135,7 @@
         </tbody>
     </table>
 </div>
+</form>
 
 <div id="addModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
     <div class="bg-white rounded-xl shadow-xl p-6 md:p-8 max-w-md w-full max-h-[90vh] overflow-y-auto">
@@ -242,6 +265,50 @@ async function openEditModal(customerId) {
         document.getElementById('editModal').classList.remove('hidden');
     } catch (error) {
         alert('Fout bij laden klantgegevens: ' + error.message);
+    }
+}
+
+function updateBulkBar() {
+    const checkboxes = document.querySelectorAll('.customer-checkbox:checked');
+    const count = checkboxes.length;
+    const bar = document.getElementById('bulkActionBar');
+    const countSpan = document.getElementById('selectedCount');
+    
+    countSpan.textContent = count;
+    
+    if (count > 0) {
+        bar.classList.remove('hidden');
+    } else {
+        bar.classList.add('hidden');
+    }
+    
+    const allCheckboxes = document.querySelectorAll('.customer-checkbox');
+    document.getElementById('selectAll').checked = allCheckboxes.length > 0 && checkboxes.length === allCheckboxes.length;
+}
+
+function toggleSelectAll() {
+    const selectAll = document.getElementById('selectAll');
+    const checkboxes = document.querySelectorAll('.customer-checkbox');
+    
+    checkboxes.forEach(cb => {
+        cb.checked = selectAll.checked;
+    });
+    
+    updateBulkBar();
+}
+
+function deselectAll() {
+    document.getElementById('selectAll').checked = false;
+    document.querySelectorAll('.customer-checkbox').forEach(cb => {
+        cb.checked = false;
+    });
+    updateBulkBar();
+}
+
+function confirmBulkDelete() {
+    const count = document.querySelectorAll('.customer-checkbox:checked').length;
+    if (confirm(`Weet je zeker dat je ${count} klant(en) wilt verwijderen? Dit kan niet ongedaan worden gemaakt.`)) {
+        document.getElementById('bulkDeleteForm').submit();
     }
 }
 </script>

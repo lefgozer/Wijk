@@ -403,6 +403,31 @@ def planner_assign_customer():
     flash('Customer assigned to inspector successfully!', 'success')
     return redirect(url_for('planner_customers'))
 
+@app.route('/planner/customers/bulk-delete', methods=['POST'])
+@login_required
+@role_required('admin', 'planner')
+def planner_bulk_delete_customers():
+    customer_ids = request.form.getlist('customer_ids')
+    
+    if not customer_ids:
+        flash('Geen klanten geselecteerd.', 'error')
+        return redirect(url_for('planner_customers'))
+    
+    deleted_count = 0
+    for cid in customer_ids:
+        customer = Customer.query.get(int(cid))
+        if customer:
+            for inspection in customer.inspections:
+                Answer.query.filter_by(inspection_id=inspection.id).delete()
+                InspectionTeam.query.filter_by(inspection_id=inspection.id).delete()
+                db.session.delete(inspection)
+            db.session.delete(customer)
+            deleted_count += 1
+    
+    db.session.commit()
+    flash(f'{deleted_count} klant(en) verwijderd!', 'success')
+    return redirect(url_for('planner_customers'))
+
 @app.route('/inspector/tasks')
 @login_required
 @role_required('admin', 'inspector')
