@@ -329,6 +329,24 @@ def planner_import_customers():
     
     return redirect(url_for('planner_customers'))
 
+@app.route('/planner/customers/add', methods=['POST'])
+@login_required
+@role_required('admin', 'planner')
+def planner_add_customer():
+    name = request.form.get('name', '').strip()
+    address = request.form.get('address', '').strip()
+    
+    if not name or not address:
+        flash('Vul zowel naam als adres in.', 'error')
+        return redirect(url_for('planner_customers'))
+    
+    customer = Customer(name=name, address=address, status='pending')
+    db.session.add(customer)
+    db.session.commit()
+    
+    flash(f'Klant "{name}" is toegevoegd!', 'success')
+    return redirect(url_for('planner_customers'))
+
 @app.route('/planner/customers/assign', methods=['POST'])
 @login_required
 @role_required('admin', 'planner')

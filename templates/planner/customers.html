@@ -2,15 +2,23 @@
 {% block title %}Customers - Quality Control{% endblock %}
 
 {% block content %}
-<div class="flex items-center justify-between mb-8">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
     <div>
-        <h1 class="text-3xl font-bold text-gray-800">Customers</h1>
-        <p class="text-gray-500">Manage and assign customer inspections</p>
+        <h1 class="text-xl md:text-3xl font-bold text-gray-800">Klanten</h1>
+        <p class="text-gray-500 text-sm md:text-base">Beheer en wijs inspecties toe</p>
     </div>
-    <button onclick="document.getElementById('importModal').classList.remove('hidden')" class="bg-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition flex items-center gap-2">
-        <i class="fas fa-upload"></i>
-        Import CSV
-    </button>
+    <div class="flex gap-2">
+        <button onclick="document.getElementById('addModal').classList.remove('hidden')" class="bg-green-600 text-white px-4 py-2 md:px-6 md:py-3 rounded-lg font-semibold hover:bg-green-700 transition flex items-center gap-2 text-sm md:text-base">
+            <i class="fas fa-plus"></i>
+            <span class="hidden md:inline">Klant Toevoegen</span>
+            <span class="md:hidden">Toevoegen</span>
+        </button>
+        <button onclick="document.getElementById('importModal').classList.remove('hidden')" class="bg-indigo-600 text-white px-4 py-2 md:px-6 md:py-3 rounded-lg font-semibold hover:bg-indigo-700 transition flex items-center gap-2 text-sm md:text-base">
+            <i class="fas fa-upload"></i>
+            <span class="hidden md:inline">Import CSV</span>
+            <span class="md:hidden">CSV</span>
+        </button>
+    </div>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
@@ -106,24 +114,50 @@
     </table>
 </div>
 
+<div id="addModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl p-6 md:p-8 max-w-md w-full mx-4">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Klant Toevoegen</h2>
+        <form method="POST" action="{{ url_for('planner_add_customer') }}">
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Naam</label>
+                <input type="text" name="name" required placeholder="Bijv. Van der Berg"
+                       class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500">
+            </div>
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Adres</label>
+                <input type="text" name="address" required placeholder="Bijv. Hoofdstraat 123, Amsterdam"
+                       class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500">
+            </div>
+            <div class="flex gap-4">
+                <button type="submit" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                    <i class="fas fa-plus mr-2"></i>Toevoegen
+                </button>
+                <button type="button" onclick="document.getElementById('addModal').classList.add('hidden')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition">
+                    Annuleren
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div id="importModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-    <div class="bg-white rounded-xl shadow-xl p-8 max-w-md w-full mx-4">
-        <h2 class="text-xl font-bold text-gray-800 mb-4">Import Customers from CSV</h2>
+    <div class="bg-white rounded-xl shadow-xl p-6 md:p-8 max-w-md w-full mx-4">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Importeer Klanten (CSV)</h2>
         <form method="POST" action="{{ url_for('planner_import_customers') }}" enctype="multipart/form-data">
             <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 mb-2">Select CSV File</label>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Selecteer CSV Bestand</label>
                 <input type="file" name="file" accept=".csv" required
                        class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500">
             </div>
             <p class="text-sm text-gray-500 mb-4">
-                CSV should have columns: <code class="bg-gray-100 px-1">Name</code>, <code class="bg-gray-100 px-1">Address</code>
+                CSV moet kolommen hebben: <code class="bg-gray-100 px-1">Name</code>, <code class="bg-gray-100 px-1">Address</code>
             </p>
             <div class="flex gap-4">
                 <button type="submit" class="flex-1 bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition">
-                    <i class="fas fa-upload mr-2"></i>Import
+                    <i class="fas fa-upload mr-2"></i>Importeren
                 </button>
                 <button type="button" onclick="document.getElementById('importModal').classList.add('hidden')" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition">
-                    Cancel
+                    Annuleren
                 </button>
             </div>
         </form>
