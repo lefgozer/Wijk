@@ -83,6 +83,8 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
+login_manager.login_message = 'Log alstublieft in om deze pagina te bekijken.'
+login_manager.login_message_category = 'info'
 
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -399,11 +401,11 @@ def planner_import_customers():
     
     file = request.files['file']
     if file.filename == '':
-        flash('No file selected.', 'error')
+        flash('Geen bestand geselecteerd.', 'error')
         return redirect(url_for('planner_customers'))
     
     if not file.filename.endswith('.csv'):
-        flash('Please upload a CSV file.', 'error')
+        flash('Upload alstublieft een CSV bestand.', 'error')
         return redirect(url_for('planner_customers'))
     
     try:
@@ -545,7 +547,7 @@ def inspector_inspect(customer_id):
         worker_ids = request.form.getlist('workers')
         
         if not worker_ids:
-            flash('Please select at least one worker.', 'error')
+            flash('Selecteer alstublieft ten minste één medewerker.', 'error')
             return redirect(url_for('inspector_inspect', customer_id=customer_id))
         
         inspection = Inspection(
