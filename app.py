@@ -1,14 +1,81 @@
 import os
-from flask import Flask, render_template, redirect, url_for, request, flash, jsonify
+import uuid
+import requests
+import base64
+from flask import Flask, render_template, redirect, url_for, request, flash, jsonify, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime
+from werkzeug.utils import secure_filename
+from datetime import datetime, timedelta
 from functools import wraps
 import csv
 from io import StringIO
 
 app = Flask(__name__)
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max
+
+REPLIT_SIDECAR_ENDPOINT = "http://127.0.0.1:1106"
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def get_signed_upload_url(object_name):
+    """Get a signed URL for uploading to Object Storage via Replit sidecar."""
+    private_dir = os.environ.get('PRIVATE_OBJECT_DIR', '')
+    if not private_dir:
+        return None
+    
+    bucket_name = private_dir.strip('/').split('/')[0] if private_dir else ''
+    full_object_name = f"{private_dir.strip('/')}/uploads/{object_name}".lstrip('/')
+    object_path_only = '/'.join(full_object_name.split('/')[1:])
+    
+    try:
+        response = requests.post(
+            f"{REPLIT_SIDECAR_ENDPOINT}/object-storage/signed-object-url",
+            json={
+                "bucket_name": bucket_name,
+                "object_name": object_path_only,
+                "method": "PUT",
+                "expires_at": (datetime.utcnow() + timedelta(minutes=15)).isoformat() + "Z"
+            },
+            timeout=10
+        )
+        if response.ok:
+            return response.json().get('signed_url'), f"/{full_object_name}"
+    except Exception as e:
+        print(f"Error getting signed URL: {e}")
+    return None, None
+
+def get_signed_read_url(object_path):
+    """Get a signed URL for reading from Object Storage."""
+    if not object_path or not object_path.startswith('/'):
+        return None
+    
+    parts = object_path.strip('/').split('/', 1)
+    if len(parts) < 2:
+        return None
+    
+    bucket_name = parts[0]
+    object_name = parts[1]
+    
+    try:
+        response = requests.post(
+            f"{REPLIT_SIDECAR_ENDPOINT}/object-storage/signed-object-url",
+            json={
+                "bucket_name": bucket_name,
+                "object_name": object_name,
+                "method": "GET",
+                "expires_at": (datetime.utcnow() + timedelta(hours=1)).isoformat() + "Z"
+            },
+            timeout=10
+        )
+        if response.ok:
+            return response.json().get('signed_url')
+    except Exception as e:
+        print(f"Error getting read URL: {e}")
+    return None
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///quality_control.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
@@ -52,8 +119,20 @@ class Question(db.Model):
     type = db.Column(db.String(20), nullable=False)  # scale_1_10, boolean, text
     weight = db.Column(db.Integer, default=1)
     is_active = db.Column(db.Boolean, default=True)
+    display_order = db.Column(db.Integer, default=0)
     
     answers = db.relationship('Answer', backref='question', lazy=True)
+
+class InspectionPhoto(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    inspection_id = db.Column(db.Integer, db.ForeignKey('inspection.id'), nullable=False)
+    filename = db.Column(db.String(256), nullable=False)
+    original_name = db.Column(db.String(256), nullable=True)
+    object_path = db.Column(db.String(512), nullable=True)  # Object Storage path
+    content_type = db.Column(db.String(100), nullable=True)
+    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    inspection = db.relationship('Inspection', backref='photos')
 
 class Inspection(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -236,8 +315,24 @@ def admin_delete_user(user_id):
 @login_required
 @role_required('admin')
 def admin_questions():
-    questions = Question.query.all()
+    questions = Question.query.order_by(Question.display_order).all()
     return render_template('admin/questions.html', questions=questions)
+
+@app.route('/api/questions/reorder', methods=['POST'])
+@login_required
+@role_required('admin')
+def api_reorder_questions():
+    data = request.get_json()
+    if not data or 'order' not in data:
+        return jsonify({'error': 'Invalid data'}), 400
+    
+    for index, question_id in enumerate(data['order']):
+        question = Question.query.get(question_id)
+        if question:
+            question.display_order = index
+    
+    db.session.commit()
+    return jsonify({'success': True})
 
 @app.route('/admin/questions/add', methods=['GET', 'POST'])
 @login_required
@@ -443,7 +538,7 @@ def inspector_tasks():
 @role_required('admin', 'inspector')
 def inspector_inspect(customer_id):
     customer = Customer.query.get_or_404(customer_id)
-    questions = Question.query.filter_by(is_active=True).all()
+    questions = Question.query.filter_by(is_active=True).order_by(Question.display_order).all()
     workers = User.query.filter_by(role='worker').all()
     
     if request.method == 'POST':
@@ -502,6 +597,39 @@ def inspector_inspect(customer_id):
             db.session.add(team_member)
         
         customer.status = 'inspected'
+        
+        # Handle photo uploads via Object Storage
+        photos = request.files.getlist('photos')
+        for photo in photos:
+            if photo and photo.filename and allowed_file(photo.filename):
+                filename = secure_filename(photo.filename)
+                unique_filename = f"{uuid.uuid4().hex}_{filename}"
+                
+                # Try to upload to Object Storage
+                signed_url, object_path = get_signed_upload_url(unique_filename)
+                
+                if signed_url and object_path:
+                    # Upload file to Object Storage
+                    try:
+                        photo_content = photo.read()
+                        upload_response = requests.put(
+                            signed_url,
+                            data=photo_content,
+                            headers={'Content-Type': photo.content_type or 'image/jpeg'},
+                            timeout=30
+                        )
+                        if upload_response.ok:
+                            inspection_photo = InspectionPhoto(
+                                inspection_id=inspection.id,
+                                filename=unique_filename,
+                                original_name=filename,
+                                object_path=object_path,
+                                content_type=photo.content_type
+                            )
+                            db.session.add(inspection_photo)
+                    except Exception as e:
+                        print(f"Error uploading photo: {e}")
+        
         db.session.commit()
         
         flash('Inspectie succesvol opgeslagen!', 'success')
@@ -553,7 +681,19 @@ def inspector_view_inspection(inspection_id):
     answers = Answer.query.filter_by(inspection_id=inspection_id).all()
     team_members = InspectionTeam.query.filter_by(inspection_id=inspection_id).all()
     
-    return render_template('inspector/view_inspection.html', inspection=inspection, answers=answers, team_members=team_members)
+    # Get signed URLs for photos
+    photos_with_urls = []
+    for photo in inspection.photos:
+        if photo.object_path:
+            signed_url = get_signed_read_url(photo.object_path)
+            photos_with_urls.append({
+                'id': photo.id,
+                'original_name': photo.original_name,
+                'url': signed_url,
+                'uploaded_at': photo.uploaded_at
+            })
+    
+    return render_template('inspector/view_inspection.html', inspection=inspection, answers=answers, team_members=team_members, photos=photos_with_urls)
 
 @app.route('/leaderboard')
 @login_required
