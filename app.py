@@ -115,6 +115,14 @@ class Customer(db.Model):
     
     inspections = db.relationship('Inspection', backref='customer', lazy=True)
 
+class QuestionCategory(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False, unique=True)
+    display_order = db.Column(db.Integer, default=0)
+    is_active = db.Column(db.Boolean, default=True)
+    
+    questions = db.relationship('Question', backref='category', lazy=True)
+
 class Question(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     text = db.Column(db.String(256), nullable=False)
@@ -122,6 +130,7 @@ class Question(db.Model):
     weight = db.Column(db.Integer, default=1)
     is_active = db.Column(db.Boolean, default=True)
     display_order = db.Column(db.Integer, default=0)
+    category_id = db.Column(db.Integer, db.ForeignKey('question_category.id'), nullable=True)
     
     answers = db.relationship('Answer', backref='question', lazy=True)
 
@@ -159,6 +168,18 @@ class Answer(db.Model):
     question_id = db.Column(db.Integer, db.ForeignKey('question.id'), nullable=False)
     score_value = db.Column(db.Integer, nullable=True)
     text_value = db.Column(db.String(512), nullable=True)
+    comment = db.Column(db.Text, nullable=True)
+    
+    photos = db.relationship('AnswerPhoto', backref='answer', lazy=True)
+
+class AnswerPhoto(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    answer_id = db.Column(db.Integer, db.ForeignKey('answer.id'), nullable=False)
+    filename = db.Column(db.String(256), nullable=False)
+    original_name = db.Column(db.String(256), nullable=True)
+    object_path = db.Column(db.String(512), nullable=True)
+    content_type = db.Column(db.String(100), nullable=True)
+    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -906,8 +927,69 @@ def seed_data():
     db.session.commit()
     print("Seed data with 6 workers and 10 completed inspections created successfully!")
 
+def migrate_database():
+    """Safely add new columns to existing tables without losing data"""
+    from sqlalchemy import text, inspect
+    
+    inspector = inspect(db.engine)
+    
+    # Add category_id to question table if not exists
+    if 'question' in inspector.get_table_names():
+        columns = [col['name'] for col in inspector.get_columns('question')]
+        if 'category_id' not in columns:
+            try:
+                db.session.execute(text('ALTER TABLE question ADD COLUMN category_id INTEGER REFERENCES question_category(id)'))
+                db.session.commit()
+                print("Added category_id column to question table")
+            except Exception as e:
+                db.session.rollback()
+                print(f"Category_id column may already exist: {e}")
+    
+    # Add comment to answer table if not exists
+    if 'answer' in inspector.get_table_names():
+        columns = [col['name'] for col in inspector.get_columns('answer')]
+        if 'comment' not in columns:
+            try:
+                db.session.execute(text('ALTER TABLE answer ADD COLUMN comment TEXT'))
+                db.session.commit()
+                print("Added comment column to answer table")
+            except Exception as e:
+                db.session.rollback()
+                print(f"Comment column may already exist: {e}")
+
+def seed_categories():
+    """Create default question categories (themes)"""
+    if QuestionCategory.query.count() > 0:
+        return
+    
+    categories = [
+        {'name': 'Algemeen', 'display_order': 0},
+        {'name': 'Voegwerken', 'display_order': 1},
+        {'name': 'Bodemisolatie', 'display_order': 2},
+        {'name': 'Dakisolatie', 'display_order': 3},
+        {'name': 'Vloerisolatie', 'display_order': 4},
+        {'name': 'Spouwisolatie', 'display_order': 5},
+        {'name': 'Timmerwerken', 'display_order': 6},
+    ]
+    
+    for cat_data in categories:
+        category = QuestionCategory(**cat_data)
+        db.session.add(category)
+    
+    db.session.commit()
+    print("Question categories created successfully!")
+    
+    # Assign existing questions without category to 'Algemeen'
+    algemeen = QuestionCategory.query.filter_by(name='Algemeen').first()
+    if algemeen:
+        Question.query.filter(Question.category_id == None).update({'category_id': algemeen.id})
+        db.session.commit()
+        print("Existing questions assigned to 'Algemeen' category")
+
 with app.app_context():
     db.create_all()
+    migrate_database()
+    seed_categories()
     if os.environ.get('DISABLE_SEED') != 'true':
         seed_data()
 
