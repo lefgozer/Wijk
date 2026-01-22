@@ -10,7 +10,7 @@
     <p class="text-gray-500">{{ customer.name }} - {{ customer.address }}</p>
 </div>
 
-<form method="POST" enctype="multipart/form-data" class="max-w-3xl">
+<form method="POST" enctype="multipart/form-data" class="max-w-4xl">
     <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
         <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
             <i class="fas fa-users text-indigo-500"></i>
@@ -33,91 +33,132 @@
     
     <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
         <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <i class="fas fa-clipboard-list text-indigo-500"></i>
-            Inspectievragen
+            <i class="fas fa-tags text-indigo-500"></i>
+            Selecteer Thema's
         </h2>
-        <div class="space-y-6">
-            {% for question in questions %}
-            <div class="border-b border-gray-100 pb-6 last:border-0 last:pb-0">
-                <label class="block text-sm font-medium text-gray-800 mb-3">
-                    {{ question.text }}
-                    {% if question.weight > 1 %}
-                    <span class="text-xs text-gray-400 ml-2">(Gewicht: {{ question.weight }}x)</span>
-                    {% endif %}
-                </label>
-                
-                {% if question.type == 'scale_1_10' %}
-                <div class="flex flex-wrap gap-2">
-                    {% for i in range(1, 11) %}
-                    <label class="cursor-pointer">
-                        <input type="radio" name="question_{{ question.id }}" value="{{ i }}" class="peer sr-only" required>
-                        <span class="inline-flex items-center justify-center w-12 h-12 rounded-xl border-2 border-gray-200 
-                               hover:border-indigo-300 peer-checked:border-indigo-500 peer-checked:bg-indigo-500 peer-checked:text-white 
-                               font-semibold transition text-lg
-                               {% if i >= 8 %}hover:bg-green-50{% elif i >= 5 %}hover:bg-yellow-50{% else %}hover:bg-red-50{% endif %}">
-                            {{ i }}
-                        </span>
-                    </label>
-                    {% endfor %}
-                </div>
-                <div class="flex justify-between text-xs text-gray-400 mt-2 px-1">
-                    <span>Slecht</span>
-                    <span>Uitstekend</span>
-                </div>
-                
-                {% elif question.type == 'boolean' %}
-                <div class="flex gap-4">
-                    <label class="cursor-pointer flex-1">
-                        <input type="radio" name="question_{{ question.id }}" value="yes" class="peer sr-only" required>
-                        <div class="p-4 rounded-xl border-2 border-gray-200 hover:border-green-300 peer-checked:border-green-500 peer-checked:bg-green-50 transition text-center">
-                            <i class="fas fa-check text-2xl text-green-500 mb-1"></i>
-                            <p class="font-medium text-gray-800">Ja</p>
+        <p class="text-sm text-gray-500 mb-4">Selecteer de thema's die van toepassing zijn op deze inspectie:</p>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {% for category in categories %}
+            {% if category.questions|selectattr('is_active')|list|length > 0 %}
+            <label class="cursor-pointer">
+                <input type="checkbox" name="categories" value="{{ category.id }}" class="peer sr-only category-checkbox" data-category="{{ category.id }}">
+                <div class="p-4 rounded-xl border-2 border-gray-200 hover:border-indigo-300 peer-checked:border-indigo-500 peer-checked:bg-indigo-50 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background-color: #9bc53d20;">
+                            <i class="fas fa-folder" style="color: #9bc53d;"></i>
                         </div>
-                    </label>
-                    <label class="cursor-pointer flex-1">
-                        <input type="radio" name="question_{{ question.id }}" value="no" class="peer sr-only" required>
-                        <div class="p-4 rounded-xl border-2 border-gray-200 hover:border-red-300 peer-checked:border-red-500 peer-checked:bg-red-50 transition text-center">
-                            <i class="fas fa-times text-2xl text-red-500 mb-1"></i>
-                            <p class="font-medium text-gray-800">Nee</p>
+                        <div>
+                            <p class="font-medium text-gray-800">{{ category.name }}</p>
+                            <p class="text-xs text-gray-500">{{ category.questions|selectattr('is_active')|list|length }} vragen</p>
                         </div>
-                    </label>
+                    </div>
                 </div>
-                
-                {% else %}
-                <textarea name="question_{{ question.id }}" rows="3" 
-                          class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
-                          placeholder="Voer uw opmerkingen in..."></textarea>
-                {% endif %}
-            </div>
+            </label>
+            {% endif %}
             {% endfor %}
         </div>
     </div>
     
-    <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
-        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <i class="fas fa-camera text-indigo-500"></i>
-            Foto's Toevoegen
-        </h2>
-        <p class="text-sm text-gray-500 mb-4">Voeg foto's toe van de uitgevoerde werkzaamheden:</p>
-        
-        <div class="space-y-4">
-            <div id="photoPreview" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
-            
-            <div class="flex flex-wrap gap-3">
-                <label class="cursor-pointer inline-flex items-center gap-2 px-6 py-3 rounded-lg border-2 border-dashed border-gray-300 hover:border-indigo-400 hover:bg-indigo-50 transition">
-                    <i class="fas fa-camera text-indigo-500"></i>
-                    <span class="font-medium text-gray-700">Camera</span>
-                    <input type="file" name="photos" accept="image/*" capture="environment" class="hidden" multiple onchange="previewPhotos(this)">
-                </label>
-                
-                <label class="cursor-pointer inline-flex items-center gap-2 px-6 py-3 rounded-lg border-2 border-dashed border-gray-300 hover:border-indigo-400 hover:bg-indigo-50 transition">
-                    <i class="fas fa-images text-indigo-500"></i>
-                    <span class="font-medium text-gray-700">Galerij</span>
-                    <input type="file" name="photos" accept="image/*" class="hidden" multiple onchange="previewPhotos(this)">
-                </label>
+    {% for category in categories %}
+    {% set active_questions = category.questions|selectattr('is_active')|list|sort(attribute='display_order') %}
+    {% if active_questions|length > 0 %}
+    <div class="category-questions hidden mb-6" data-category="{{ category.id }}">
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200" style="background-color: #9bc53d15;">
+                <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fas fa-clipboard-list" style="color: #9bc53d;"></i>
+                    {{ category.name }}
+                </h2>
+            </div>
+            <div class="p-6 space-y-8">
+                {% for question in active_questions %}
+                <div class="border-b border-gray-100 pb-6 last:border-0 last:pb-0">
+                    <label class="block text-sm font-medium text-gray-800 mb-3">
+                        {{ loop.index }}. {{ question.text }}
+                        {% if question.weight > 1 %}
+                        <span class="text-xs text-gray-400 ml-2">(Gewicht: {{ question.weight }}x)</span>
+                        {% endif %}
+                    </label>
+                    
+                    {% if question.type == 'scale_1_10' %}
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        {% for i in range(1, 11) %}
+                        <label class="cursor-pointer">
+                            <input type="radio" name="question_{{ question.id }}" value="{{ i }}" class="peer sr-only">
+                            <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-gray-200 
+                                   hover:border-indigo-300 peer-checked:border-indigo-500 peer-checked:bg-indigo-500 peer-checked:text-white 
+                                   font-semibold transition text-lg
+                                   {% if i >= 8 %}hover:bg-green-50{% elif i >= 5 %}hover:bg-yellow-50{% else %}hover:bg-red-50{% endif %}">
+                                {{ i }}
+                            </span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-400 mb-4 px-1">
+                        <span>Slecht</span>
+                        <span>Uitstekend</span>
+                    </div>
+                    
+                    {% elif question.type == 'boolean' %}
+                    <div class="flex gap-4 mb-4">
+                        <label class="cursor-pointer flex-1">
+                            <input type="radio" name="question_{{ question.id }}" value="yes" class="peer sr-only">
+                            <div class="p-4 rounded-xl border-2 border-gray-200 hover:border-green-300 peer-checked:border-green-500 peer-checked:bg-green-50 transition text-center">
+                                <i class="fas fa-check text-2xl text-green-500 mb-1"></i>
+                                <p class="font-medium text-gray-800">Ja</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer flex-1">
+                            <input type="radio" name="question_{{ question.id }}" value="no" class="peer sr-only">
+                            <div class="p-4 rounded-xl border-2 border-gray-200 hover:border-red-300 peer-checked:border-red-500 peer-checked:bg-red-50 transition text-center">
+                                <i class="fas fa-times text-2xl text-red-500 mb-1"></i>
+                                <p class="font-medium text-gray-800">Nee</p>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    {% else %}
+                    <textarea name="question_{{ question.id }}" rows="3" 
+                              class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none mb-4"
+                              placeholder="Voer uw antwoord in..."></textarea>
+                    {% endif %}
+                    
+                    <div class="bg-gray-50 rounded-lg p-4 space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-2">
+                                <i class="fas fa-comment-alt mr-1"></i>Opmerking (optioneel)
+                            </label>
+                            <textarea name="comment_{{ question.id }}" rows="2" 
+                                      class="w-full px-3 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none text-sm"
+                                      placeholder="Voeg een opmerking toe..."></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-2">
+                                <i class="fas fa-camera mr-1"></i>Foto's (optioneel)
+                            </label>
+                            <div class="photo-preview-{{ question.id }} grid grid-cols-4 gap-2 mb-2"></div>
+                            <div class="flex flex-wrap gap-2">
+                                <label class="cursor-pointer inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-dashed border-gray-300 hover:border-indigo-400 hover:bg-indigo-50 transition text-sm">
+                                    <i class="fas fa-camera text-indigo-500"></i>
+                                    <span class="text-gray-600">Camera</span>
+                                    <input type="file" name="photos_{{ question.id }}" accept="image/*" capture="environment" class="hidden" multiple onchange="previewQuestionPhotos(this, {{ question.id }})">
+                                </label>
+                                <label class="cursor-pointer inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-dashed border-gray-300 hover:border-indigo-400 hover:bg-indigo-50 transition text-sm">
+                                    <i class="fas fa-images text-indigo-500"></i>
+                                    <span class="text-gray-600">Galerij</span>
+                                    <input type="file" name="photos_{{ question.id }}" accept="image/*" class="hidden" multiple onchange="previewQuestionPhotos(this, {{ question.id }})">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
             </div>
         </div>
     </div>
+    {% endif %}
+    {% endfor %}
     
     <div class="flex gap-4">
         <button type="submit" class="flex-1 py-4 rounded-xl font-bold text-lg text-white transition" style="background-color: #9bc53d;" onmouseover="this.style.backgroundColor='#7aa32e'" onmouseout="this.style.backgroundColor='#9bc53d'">
@@ -133,8 +174,28 @@
 
 {% block scripts %}
 <script>
-function previewPhotos(input) {
-    const preview = document.getElementById('photoPreview');
+document.addEventListener('DOMContentLoaded', function() {
+    const categoryCheckboxes = document.querySelectorAll('.category-checkbox');
+    const categoryQuestions = document.querySelectorAll('.category-questions');
+    
+    categoryCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const categoryId = this.dataset.category;
+            const questionsDiv = document.querySelector(`.category-questions[data-category="${categoryId}"]`);
+            
+            if (questionsDiv) {
+                if (this.checked) {
+                    questionsDiv.classList.remove('hidden');
+                } else {
+                    questionsDiv.classList.add('hidden');
+                }
+            }
+        });
+    });
+});
+
+function previewQuestionPhotos(input, questionId) {
+    const preview = document.querySelector(`.photo-preview-${questionId}`);
     
     for (const file of input.files) {
         const reader = new FileReader();
@@ -142,9 +203,9 @@ function previewPhotos(input) {
             const div = document.createElement('div');
             div.className = 'relative';
             div.innerHTML = `
-                <img src="${e.target.result}" class="w-full h-32 object-cover rounded-lg border border-gray-200">
-                <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full text-xs hover:bg-red-600">
-                    <i class="fas fa-times"></i>
+                <img src="${e.target.result}" class="w-full h-16 object-cover rounded border border-gray-200">
+                <button type="button" onclick="this.parentElement.remove()" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full text-xs hover:bg-red-600 flex items-center justify-center">
+                    <i class="fas fa-times text-xs"></i>
                 </button>
             `;
             preview.appendChild(div);

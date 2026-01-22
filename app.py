@@ -565,14 +565,19 @@ def inspector_tasks():
 @role_required('admin', 'inspector')
 def inspector_inspect(customer_id):
     customer = Customer.query.get_or_404(customer_id)
-    questions = Question.query.filter_by(is_active=True).order_by(Question.display_order).all()
+    categories = QuestionCategory.query.order_by(QuestionCategory.display_order).all()
     workers = User.query.filter_by(role='worker').all()
     
     if request.method == 'POST':
         worker_ids = request.form.getlist('workers')
+        selected_categories = request.form.getlist('categories')
         
         if not worker_ids:
             flash('Selecteer alstublieft ten minste één medewerker.', 'error')
+            return redirect(url_for('inspector_inspect', customer_id=customer_id))
+        
+        if not selected_categories:
+            flash('Selecteer alstublieft ten minste één thema.', 'error')
             return redirect(url_for('inspector_inspect', customer_id=customer_id))
         
         inspection = Inspection(
@@ -585,13 +590,23 @@ def inspector_inspect(customer_id):
         total_score = 0
         max_score = 0
         
+        # Get all active questions from selected categories
+        questions = Question.query.filter(
+            Question.is_active == True,
+            Question.category_id.in_([int(c) for c in selected_categories])
+        ).order_by(Question.display_order).all()
+        
         for question in questions:
+            comment = request.form.get(f'comment_{question.id}', '').strip()
+            
             if question.type == 'scale_1_10':
-                score = int(request.form.get(f'question_{question.id}', 0))
+                score_val = request.form.get(f'question_{question.id}')
+                score = int(score_val) if score_val else 0
                 answer = Answer(
                     inspection_id=inspection.id,
                     question_id=question.id,
-                    score_value=score
+                    score_value=score,
+                    comment=comment
                 )
                 total_score += score * question.weight
                 max_score += 10 * question.weight
@@ -600,7 +615,8 @@ def inspector_inspect(customer_id):
                 answer = Answer(
                     inspection_id=inspection.id,
                     question_id=question.id,
-                    score_value=score
+                    score_value=score,
+                    comment=comment
                 )
                 total_score += score * question.weight
                 max_score += 10 * question.weight
@@ -608,10 +624,42 @@ def inspector_inspect(customer_id):
                 answer = Answer(
                     inspection_id=inspection.id,
                     question_id=question.id,
-                    text_value=request.form.get(f'question_{question.id}', '')
+                    text_value=request.form.get(f'question_{question.id}', ''),
+                    comment=comment
                 )
             
             db.session.add(answer)
+            db.session.flush()
+            
+            # Handle per-answer photos
+            answer_photos = request.files.getlist(f'photos_{question.id}')
+            for photo in answer_photos:
+                if photo and photo.filename and allowed_file(photo.filename):
+                    filename = secure_filename(photo.filename)
+                    unique_filename = f"{uuid.uuid4().hex}_{filename}"
+                    
+                    signed_url, object_path = get_signed_upload_url(unique_filename)
+                    
+                    if signed_url and object_path:
+                        try:
+                            photo_content = photo.read()
+                            upload_response = requests.put(
+                                signed_url,
+                                data=photo_content,
+                                headers={'Content-Type': photo.content_type or 'image/jpeg'},
+                                timeout=30
+                            )
+                            if upload_response.ok:
+                                answer_photo = AnswerPhoto(
+                                    answer_id=answer.id,
+                                    filename=unique_filename,
+                                    original_name=filename,
+                                    object_path=object_path,
+                                    content_type=photo.content_type
+                                )
+                                db.session.add(answer_photo)
+                        except Exception as e:
+                            print(f"Error uploading photo: {e}")
         
         if max_score > 0:
             inspection.total_score = (total_score / max_score) * 100
@@ -624,45 +672,12 @@ def inspector_inspect(customer_id):
             db.session.add(team_member)
         
         customer.status = 'inspected'
-        
-        # Handle photo uploads via Object Storage
-        photos = request.files.getlist('photos')
-        for photo in photos:
-            if photo and photo.filename and allowed_file(photo.filename):
-                filename = secure_filename(photo.filename)
-                unique_filename = f"{uuid.uuid4().hex}_{filename}"
-                
-                # Try to upload to Object Storage
-                signed_url, object_path = get_signed_upload_url(unique_filename)
-                
-                if signed_url and object_path:
-                    # Upload file to Object Storage
-                    try:
-                        photo_content = photo.read()
-                        upload_response = requests.put(
-                            signed_url,
-                            data=photo_content,
-                            headers={'Content-Type': photo.content_type or 'image/jpeg'},
-                            timeout=30
-                        )
-                        if upload_response.ok:
-                            inspection_photo = InspectionPhoto(
-                                inspection_id=inspection.id,
-                                filename=unique_filename,
-                                original_name=filename,
-                                object_path=object_path,
-                                content_type=photo.content_type
-                            )
-                            db.session.add(inspection_photo)
-                    except Exception as e:
-                        print(f"Error uploading photo: {e}")
-        
         db.session.commit()
         
         flash('Inspectie succesvol opgeslagen!', 'success')
         return redirect(url_for('inspector_completed'))
     
-    return render_template('inspector/inspect.html', customer=customer, questions=questions, workers=workers)
+    return render_template('inspector/inspect.html', customer=customer, categories=categories, workers=workers)
 
 @app.route('/inspector/completed')
 @login_required
@@ -708,7 +723,7 @@ def inspector_view_inspection(inspection_id):
     answers = Answer.query.filter_by(inspection_id=inspection_id).all()
     team_members = InspectionTeam.query.filter_by(inspection_id=inspection_id).all()
     
-    # Get signed URLs for photos
+    # Get signed URLs for inspection-level photos (legacy)
     photos_with_urls = []
     for photo in inspection.photos:
         if photo.object_path:
@@ -720,7 +735,21 @@ def inspector_view_inspection(inspection_id):
                 'uploaded_at': photo.uploaded_at
             })
     
-    return render_template('inspector/view_inspection.html', inspection=inspection, answers=answers, team_members=team_members, photos=photos_with_urls)
+    # Get signed URLs for answer photos
+    answer_photos = {}
+    for answer in answers:
+        answer_photos[answer.id] = []
+        for photo in answer.photos:
+            if photo.object_path:
+                signed_url = get_signed_read_url(photo.object_path)
+                if signed_url:
+                    answer_photos[answer.id].append({
+                        'id': photo.id,
+                        'original_name': photo.original_name,
+                        'url': signed_url
+                    })
+    
+    return render_template('inspector/view_inspection.html', inspection=inspection, answers=answers, team_members=team_members, photos=photos_with_urls, answer_photos=answer_photos)
 
 @app.route('/leaderboard')
 @login_required
