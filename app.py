@@ -338,8 +338,8 @@ def admin_delete_user(user_id):
 @login_required
 @role_required('admin')
 def admin_questions():
-    questions = Question.query.order_by(Question.display_order).all()
-    return render_template('admin/questions.html', questions=questions)
+    categories = QuestionCategory.query.order_by(QuestionCategory.display_order).all()
+    return render_template('admin/questions.html', categories=categories)
 
 @app.route('/api/questions/reorder', methods=['POST'])
 @login_required
@@ -366,15 +366,17 @@ def admin_add_question():
         q_type = request.form.get('type')
         weight = int(request.form.get('weight', 1))
         is_active = request.form.get('is_active') == 'on'
+        category_id = request.form.get('category_id', type=int)
         
-        question = Question(text=text, type=q_type, weight=weight, is_active=is_active)
+        question = Question(text=text, type=q_type, weight=weight, is_active=is_active, category_id=category_id)
         db.session.add(question)
         db.session.commit()
         
-        flash('Question created successfully!', 'success')
+        flash('Vraag succesvol aangemaakt!', 'success')
         return redirect(url_for('admin_questions'))
     
-    return render_template('admin/add_question.html')
+    categories = QuestionCategory.query.order_by(QuestionCategory.display_order).all()
+    return render_template('admin/add_question.html', categories=categories)
 
 @app.route('/admin/questions/edit/<int:question_id>', methods=['GET', 'POST'])
 @login_required
@@ -387,12 +389,14 @@ def admin_edit_question(question_id):
         question.type = request.form.get('type')
         question.weight = int(request.form.get('weight', 1))
         question.is_active = request.form.get('is_active') == 'on'
+        question.category_id = request.form.get('category_id', type=int)
         
         db.session.commit()
-        flash('Question updated successfully!', 'success')
+        flash('Vraag succesvol bijgewerkt!', 'success')
         return redirect(url_for('admin_questions'))
     
-    return render_template('admin/edit_question.html', question=question)
+    categories = QuestionCategory.query.order_by(QuestionCategory.display_order).all()
+    return render_template('admin/edit_question.html', question=question, categories=categories)
 
 @app.route('/admin/questions/delete/<int:question_id>', methods=['POST'])
 @login_required
