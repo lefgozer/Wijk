@@ -213,6 +213,10 @@ class IncentivePoint(db.Model):
     
     worker = db.relationship('User', backref='incentive_points')
     answer = db.relationship('Answer', backref='incentive_points')
+    
+    __table_args__ = (
+        db.UniqueConstraint('incentive_id', 'worker_id', 'answer_id', name='unique_incentive_point'),
+    )
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -832,22 +836,29 @@ def inspector_inspect(customer_id):
             Incentive.end_date >= today
         ).all()
         
+        answers_for_points = Answer.query.filter_by(inspection_id=inspection.id).all()
+        
         for incentive in active_incentives:
             incentive_question_map = {iq.question_id: iq for iq in incentive.questions}
             
-            answers_for_points = Answer.query.filter_by(inspection_id=inspection.id).all()
             for answer in answers_for_points:
                 if answer.question_id in incentive_question_map:
                     iq = incentive_question_map[answer.question_id]
                     if answer.score_value is not None and answer.score_value >= iq.min_score:
                         for worker_id in worker_ids:
-                            point = IncentivePoint(
+                            existing = IncentivePoint.query.filter_by(
                                 incentive_id=incentive.id,
                                 worker_id=int(worker_id),
-                                answer_id=answer.id,
-                                points=iq.points_awarded
-                            )
-                            db.session.add(point)
+                                answer_id=answer.id
+                            ).first()
+                            if not existing:
+                                point = IncentivePoint(
+                                    incentive_id=incentive.id,
+                                    worker_id=int(worker_id),
+                                    answer_id=answer.id,
+                                    points=iq.points_awarded
+                                )
+                                db.session.add(point)
         
         db.session.commit()
         
