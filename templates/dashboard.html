@@ -62,7 +62,13 @@
     </h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {% for item in incentive_standings %}
-        <a href="{{ url_for('incentive_race', incentive_id=item.incentive.id) }}" class="block bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl shadow-lg p-5 hover:shadow-xl transition transform hover:-translate-y-1">
+        <a href="{{ url_for('incentive_race', incentive_id=item.incentive.id) }}" class="block bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition transform hover:-translate-y-1">
+            {% if item.image_url %}
+            <div class="w-full h-32 overflow-hidden">
+                <img src="{{ item.image_url }}" alt="{{ item.incentive.name }}" class="w-full h-full object-cover">
+            </div>
+            {% endif %}
+            <div class="p-5">
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h3 class="text-white font-bold text-lg">{{ item.incentive.name }}</h3>
@@ -99,6 +105,7 @@
                     <i class="fas fa-calendar mr-1"></i>
                     t/m {{ item.incentive.end_date.strftime('%d %b %Y') }}
                 </span>
+            </div>
             </div>
         </a>
         {% endfor %}

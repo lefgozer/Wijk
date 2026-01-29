@@ -186,6 +186,7 @@ class Incentive(db.Model):
     name = db.Column(db.String(200), nullable=False)
     description = db.Column(db.Text, nullable=True)
     prize = db.Column(db.String(200), nullable=True)
+    image_path = db.Column(db.String(512), nullable=True)
     start_date = db.Column(db.Date, nullable=False)
     end_date = db.Column(db.Date, nullable=False)
     is_active = db.Column(db.Boolean, default=True)
@@ -320,9 +321,14 @@ def dashboard():
          .limit(3)\
          .all()
         
+        image_url = None
+        if incentive.image_path:
+            image_url = get_signed_read_url(incentive.image_path)
+        
         incentive_standings.append({
             'incentive': incentive,
-            'top3': standings
+            'top3': standings,
+            'image_url': image_url
         })
     
     return render_template('dashboard.html', 
@@ -491,10 +497,32 @@ def admin_add_incentive():
         start_date = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
         end_date = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
         
+        image_path = None
+        if 'image' in request.files:
+            image = request.files['image']
+            if image and image.filename and allowed_file(image.filename):
+                filename = secure_filename(image.filename)
+                unique_filename = f"incentives/{uuid.uuid4().hex}_{filename}"
+                signed_url, object_path = get_signed_upload_url(unique_filename)
+                if signed_url and object_path:
+                    try:
+                        image_content = image.read()
+                        upload_response = requests.put(
+                            signed_url,
+                            data=image_content,
+                            headers={'Content-Type': image.content_type or 'image/jpeg'},
+                            timeout=30
+                        )
+                        if upload_response.ok:
+                            image_path = object_path
+                    except Exception as e:
+                        print(f"Error uploading incentive image: {e}")
+        
         incentive = Incentive(
             name=name,
             description=description,
             prize=prize,
+            image_path=image_path,
             start_date=start_date,
             end_date=end_date,
             is_active=True
@@ -519,6 +547,27 @@ def admin_edit_incentive(incentive_id):
         incentive.start_date = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
         incentive.end_date = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
         incentive.is_active = request.form.get('is_active') == 'on'
+        
+        if 'image' in request.files:
+            image = request.files['image']
+            if image and image.filename and allowed_file(image.filename):
+                filename = secure_filename(image.filename)
+                unique_filename = f"incentives/{uuid.uuid4().hex}_{filename}"
+                signed_url, object_path = get_signed_upload_url(unique_filename)
+                if signed_url and object_path:
+                    try:
+                        image_content = image.read()
+                        upload_response = requests.put(
+                            signed_url,
+                            data=image_content,
+                            headers={'Content-Type': image.content_type or 'image/jpeg'},
+                            timeout=30
+                        )
+                        if upload_response.ok:
+                            incentive.image_path = object_path
+                    except Exception as e:
+                        print(f"Error uploading incentive image: {e}")
+        
         db.session.commit()
         flash('Incentive bijgewerkt!', 'success')
         return redirect(url_for('admin_incentives'))
@@ -527,11 +576,16 @@ def admin_edit_incentive(incentive_id):
     questions = Question.query.filter_by(is_active=True).order_by(Question.display_order).all()
     selected_question_ids = [iq.question_id for iq in incentive.questions]
     
+    image_url = None
+    if incentive.image_path:
+        image_url = get_signed_read_url(incentive.image_path)
+    
     return render_template('admin/edit_incentive.html', 
                          incentive=incentive, 
                          categories=categories,
                          questions=questions,
-                         selected_question_ids=selected_question_ids)
+                         selected_question_ids=selected_question_ids,
+                         image_url=image_url)
 
 @app.route('/admin/incentives/<int:incentive_id>/questions', methods=['POST'])
 @login_required
