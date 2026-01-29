@@ -54,6 +54,58 @@
     </div>
 </div>
 
+{% if incentive_standings %}
+<div class="mb-4 md:mb-8">
+    <h2 class="text-lg md:text-xl font-bold text-gray-800 mb-3 flex items-center gap-2">
+        <i class="fas fa-flag-checkered text-[#9bc53d]"></i>
+        Actieve Incentives
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for item in incentive_standings %}
+        <a href="{{ url_for('incentive_race', incentive_id=item.incentive.id) }}" class="block bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl shadow-lg p-5 hover:shadow-xl transition transform hover:-translate-y-1">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-white font-bold text-lg">{{ item.incentive.name }}</h3>
+                    {% if item.incentive.prize %}
+                    <p class="text-gray-400 text-sm flex items-center gap-1">
+                        <i class="fas fa-trophy text-yellow-500"></i>
+                        {{ item.incentive.prize }}
+                    </p>
+                    {% endif %}
+                </div>
+                <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-500/20 text-green-400 animate-pulse">Live</span>
+            </div>
+            <div class="space-y-3">
+                {% for worker in item.top3 %}
+                <div class="flex items-center gap-3">
+                    <div class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold
+                        {% if loop.index == 1 %}bg-yellow-500 text-yellow-900{% elif loop.index == 2 %}bg-gray-300 text-gray-700{% else %}bg-amber-600 text-amber-100{% endif %}">
+                        {% if loop.index == 1 %}<i class="fas fa-crown text-xs"></i>{% else %}{{ loop.index }}{% endif %}
+                    </div>
+                    <img src="{{ worker.photo_url or 'https://ui-avatars.com/api/?name=' + worker.full_name + '&background=9bc53d&color=fff&size=32' }}" 
+                         class="w-8 h-8 rounded-full border-2 {% if loop.index == 1 %}border-yellow-500{% elif loop.index == 2 %}border-gray-300{% else %}border-amber-600{% endif %}">
+                    <span class="flex-1 text-white text-sm truncate">{{ worker.full_name }}</span>
+                    <span class="font-bold {% if loop.index == 1 %}text-yellow-400{% elif loop.index == 2 %}text-gray-300{% else %}text-amber-500{% endif %}">
+                        {{ worker.total_points|int }} pt
+                    </span>
+                </div>
+                {% endfor %}
+                {% if not item.top3 %}
+                <p class="text-gray-500 text-sm text-center py-2">Nog geen punten</p>
+                {% endif %}
+            </div>
+            <div class="mt-4 pt-3 border-t border-gray-700 text-center">
+                <span class="text-gray-400 text-xs">
+                    <i class="fas fa-calendar mr-1"></i>
+                    t/m {{ item.incentive.end_date.strftime('%d %b %Y') }}
+                </span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-8">
     <div class="bg-white rounded-lg shadow-sm p-3 md:p-6">
         <h2 class="text-base md:text-xl font-bold text-gray-800 mb-2 md:mb-4 flex items-center gap-2">

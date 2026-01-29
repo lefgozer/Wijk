@@ -298,11 +298,39 @@ def dashboard():
         'total_workers': User.query.filter_by(role='worker').count()
     }
     
+    # Get active incentives with top 3 standings
+    today = datetime.utcnow().date()
+    active_incentives = Incentive.query.filter(
+        Incentive.is_active == True,
+        Incentive.start_date <= today,
+        Incentive.end_date >= today
+    ).all()
+    
+    incentive_standings = []
+    for incentive in active_incentives:
+        standings = db.session.query(
+            User.id, User.full_name, User.photo_url,
+            db.func.coalesce(db.func.sum(IncentivePoint.points), 0).label('total_points')
+        ).outerjoin(IncentivePoint, db.and_(
+            User.id == IncentivePoint.worker_id,
+            IncentivePoint.incentive_id == incentive.id
+        )).filter(User.role == 'worker')\
+         .group_by(User.id, User.full_name, User.photo_url)\
+         .order_by(db.desc('total_points'))\
+         .limit(3)\
+         .all()
+        
+        incentive_standings.append({
+            'incentive': incentive,
+            'top3': standings
+        })
+    
     return render_template('dashboard.html', 
                          recent_inspections=recent_inspections,
                          worker_scores=worker_scores,
                          question_stats=question_stats,
-                         stats=stats)
+                         stats=stats,
+                         incentive_standings=incentive_standings)
 
 @app.route('/admin/users')
 @login_required
