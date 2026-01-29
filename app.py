@@ -627,6 +627,10 @@ def admin_delete_incentive(incentive_id):
 def incentive_race(incentive_id):
     incentive = Incentive.query.get_or_404(incentive_id)
     
+    image_url = None
+    if incentive.image_path:
+        image_url = get_signed_read_url(incentive.image_path)
+    
     worker_points = db.session.query(
         User.id, User.full_name, User.photo_url,
         db.func.coalesce(db.func.sum(IncentivePoint.points), 0).label('total_points')
@@ -643,7 +647,8 @@ def incentive_race(incentive_id):
     return render_template('incentive_race.html', 
                          incentive=incentive, 
                          worker_points=worker_points,
-                         max_points=max_points)
+                         max_points=max_points,
+                         image_url=image_url)
 
 @app.route('/planner/customers')
 @login_required
