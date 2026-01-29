@@ -219,6 +219,39 @@ class IncentivePoint(db.Model):
         db.UniqueConstraint('incentive_id', 'worker_id', 'answer_id', name='unique_incentive_point'),
     )
 
+def recalculate_incentive_points(incentive):
+    """Recalculate all incentive points for inspections within the incentive's date range."""
+    IncentivePoint.query.filter_by(incentive_id=incentive.id).delete()
+    
+    inspections = Inspection.query.filter(
+        db.func.date(Inspection.date_created) >= incentive.start_date,
+        db.func.date(Inspection.date_created) <= incentive.end_date
+    ).all()
+    
+    incentive_question_map = {iq.question_id: iq for iq in incentive.questions}
+    
+    points_added = 0
+    for inspection in inspections:
+        worker_ids = [tm.worker_id for tm in inspection.team_members]
+        answers = Answer.query.filter_by(inspection_id=inspection.id).all()
+        
+        for answer in answers:
+            if answer.question_id in incentive_question_map:
+                iq = incentive_question_map[answer.question_id]
+                if answer.score_value is not None and answer.score_value >= iq.min_score:
+                    for worker_id in worker_ids:
+                        point = IncentivePoint(
+                            incentive_id=incentive.id,
+                            worker_id=worker_id,
+                            answer_id=answer.id,
+                            points=iq.points_awarded
+                        )
+                        db.session.add(point)
+                        points_added += 1
+    
+    db.session.commit()
+    return points_added
+
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
@@ -609,7 +642,18 @@ def admin_incentive_questions(incentive_id):
         db.session.add(iq)
     
     db.session.commit()
-    flash('Incentive vragen bijgewerkt!', 'success')
+    
+    points_added = recalculate_incentive_points(incentive)
+    flash(f'Incentive vragen bijgewerkt! {points_added} punten toegekend.', 'success')
+    return redirect(url_for('admin_edit_incentive', incentive_id=incentive_id))
+
+@app.route('/admin/incentives/<int:incentive_id>/recalculate', methods=['POST'])
+@login_required
+@role_required('admin')
+def admin_recalculate_incentive(incentive_id):
+    incentive = Incentive.query.get_or_404(incentive_id)
+    points_added = recalculate_incentive_points(incentive)
+    flash(f'Punten herberekend! {points_added} punten toegekend.', 'success')
     return redirect(url_for('admin_edit_incentive', incentive_id=incentive_id))
 
 @app.route('/admin/incentives/delete/<int:incentive_id>', methods=['POST'])
