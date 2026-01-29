@@ -130,15 +130,27 @@
                     {% endfor %}
                 </div>
 
-                <div class="mt-6 flex gap-3">
-                    <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 rounded-lg font-medium transition">
-                        <i class="fas fa-check mr-2"></i>Vragen Opslaan
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <button type="submit" class="flex-1 bg-[#9bc53d] hover:bg-[#8ab535] text-white px-4 py-3 rounded-lg font-medium transition">
+                        <i class="fas fa-check mr-2"></i>Vragen Opslaan & Punten Berekenen
                     </button>
                     <a href="{{ url_for('incentive_race', incentive_id=incentive.id) }}" class="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition">
                         <i class="fas fa-flag-checkered mr-2"></i>Bekijk Race
                     </a>
                 </div>
             </form>
+            
+            <div class="mt-4 pt-4 border-t border-gray-200">
+                <form action="{{ url_for('admin_recalculate_incentive', incentive_id=incentive.id) }}" method="POST" class="flex items-center justify-between">
+                    <div class="text-sm text-gray-500">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Punten worden automatisch berekend voor inspecties binnen {{ incentive.start_date.strftime('%d-%m-%Y') }} - {{ incentive.end_date.strftime('%d-%m-%Y') }}
+                    </div>
+                    <button type="submit" class="px-4 py-2 text-sm bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg font-medium transition">
+                        <i class="fas fa-sync-alt mr-1"></i>Herbereken Punten
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 </div>
