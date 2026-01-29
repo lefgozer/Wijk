@@ -62,49 +62,54 @@
     </h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {% for item in incentive_standings %}
-        <a href="{{ url_for('incentive_race', incentive_id=item.incentive.id) }}" class="block bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition transform hover:-translate-y-1">
+        <a href="{{ url_for('incentive_race', incentive_id=item.incentive.id) }}" class="block bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition transform hover:-translate-y-1 border border-gray-100">
             {% if item.image_url %}
-            <div class="w-full h-32 overflow-hidden">
+            <div class="w-full h-36 overflow-hidden relative">
                 <img src="{{ item.image_url }}" alt="{{ item.incentive.name }}" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="absolute bottom-3 left-4 right-4">
+                    <h3 class="text-white font-bold text-lg drop-shadow-lg">{{ item.incentive.name }}</h3>
+                </div>
+                <span class="absolute top-3 right-3 px-2 py-1 text-xs font-medium rounded-full bg-[#9bc53d] text-white shadow">Live</span>
+            </div>
+            {% else %}
+            <div class="bg-gradient-to-r from-[#9bc53d] to-[#7da32e] p-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-white font-bold text-lg">{{ item.incentive.name }}</h3>
+                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-white/20 text-white">Live</span>
+                </div>
             </div>
             {% endif %}
             <div class="p-5">
-            <div class="flex items-center justify-between mb-4">
-                <div>
-                    <h3 class="text-white font-bold text-lg">{{ item.incentive.name }}</h3>
-                    {% if item.incentive.prize %}
-                    <p class="text-gray-400 text-sm flex items-center gap-1">
-                        <i class="fas fa-trophy text-yellow-500"></i>
-                        {{ item.incentive.prize }}
-                    </p>
-                    {% endif %}
-                </div>
-                <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-500/20 text-green-400 animate-pulse">Live</span>
+            {% if item.incentive.prize %}
+            <div class="flex items-center gap-2 mb-4 text-[#9bc53d]">
+                <i class="fas fa-trophy"></i>
+                <span class="font-medium text-gray-700">{{ item.incentive.prize }}</span>
             </div>
+            {% endif %}
             <div class="space-y-3">
                 {% for worker in item.top3 %}
-                <div class="flex items-center gap-3">
-                    <div class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold
-                        {% if loop.index == 1 %}bg-yellow-500 text-yellow-900{% elif loop.index == 2 %}bg-gray-300 text-gray-700{% else %}bg-amber-600 text-amber-100{% endif %}">
+                <div class="flex items-center gap-3 p-2 rounded-lg {% if loop.index == 1 %}bg-yellow-50{% else %}bg-gray-50{% endif %}">
+                    <div class="w-7 h-7 flex items-center justify-center rounded-full text-xs font-bold
+                        {% if loop.index == 1 %}bg-yellow-400 text-yellow-900{% elif loop.index == 2 %}bg-gray-300 text-gray-700{% else %}bg-amber-500 text-white{% endif %}">
                         {% if loop.index == 1 %}<i class="fas fa-crown text-xs"></i>{% else %}{{ loop.index }}{% endif %}
                     </div>
                     <img src="{{ worker.photo_url or 'https://ui-avatars.com/api/?name=' + worker.full_name + '&background=9bc53d&color=fff&size=32' }}" 
-                         class="w-8 h-8 rounded-full border-2 {% if loop.index == 1 %}border-yellow-500{% elif loop.index == 2 %}border-gray-300{% else %}border-amber-600{% endif %}">
-                    <span class="flex-1 text-white text-sm truncate">{{ worker.full_name }}</span>
-                    <span class="font-bold {% if loop.index == 1 %}text-yellow-400{% elif loop.index == 2 %}text-gray-300{% else %}text-amber-500{% endif %}">
-                        {{ worker.total_points|int }} pt
-                    </span>
+                         class="w-8 h-8 rounded-full border-2 border-white shadow">
+                    <span class="flex-1 text-gray-800 text-sm font-medium truncate">{{ worker.full_name }}</span>
+                    <span class="font-bold text-[#9bc53d]">{{ worker.total_points|int }} pt</span>
                 </div>
                 {% endfor %}
                 {% if not item.top3 %}
-                <p class="text-gray-500 text-sm text-center py-2">Nog geen punten</p>
+                <p class="text-gray-400 text-sm text-center py-4">Nog geen punten</p>
                 {% endif %}
             </div>
-            <div class="mt-4 pt-3 border-t border-gray-700 text-center">
+            <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
                 <span class="text-gray-400 text-xs">
                     <i class="fas fa-calendar mr-1"></i>
                     t/m {{ item.incentive.end_date.strftime('%d %b %Y') }}
                 </span>
+                <span class="text-[#9bc53d] text-sm font-medium">Bekijk race <i class="fas fa-arrow-right ml-1"></i></span>
             </div>
             </div>
         </a>
