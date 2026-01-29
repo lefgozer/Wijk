@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Incentives Beheren - Wijk Isolatie{% endblock %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+    <div>
+        <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Incentives</h1>
+        <p class="text-gray-600 mt-1">Beheer beloningen en competities</p>
+    </div>
+    <a href="{{ url_for('admin_add_incentive') }}" class="mt-4 md:mt-0 inline-flex items-center gap-2 bg-[#9bc53d] hover:bg-[#8ab535] text-white px-4 py-2 rounded-lg font-medium transition">
+        <i class="fas fa-plus"></i>
+        Nieuwe Incentive
+    </a>
+</div>
+
+{% if incentives %}
+<div class="grid gap-4">
+    {% for incentive in incentives %}
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex-1">
+                <div class="flex items-center gap-3 mb-2">
+                    <h2 class="text-xl font-bold text-gray-800">{{ incentive.name }}</h2>
+                    {% if incentive.is_active %}
+                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700">Actief</span>
+                    {% else %}
+                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-600">Inactief</span>
+                    {% endif %}
+                </div>
+                <p class="text-gray-600 mb-2">{{ incentive.description or 'Geen beschrijving' }}</p>
+                <div class="flex flex-wrap gap-4 text-sm text-gray-500">
+                    <span><i class="fas fa-gift mr-1"></i>{{ incentive.prize or 'Geen prijs' }}</span>
+                    <span><i class="fas fa-calendar mr-1"></i>{{ incentive.start_date.strftime('%d-%m-%Y') }} t/m {{ incentive.end_date.strftime('%d-%m-%Y') }}</span>
+                    <span><i class="fas fa-list-check mr-1"></i>{{ incentive.questions|length }} vragen</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{{ url_for('incentive_race', incentive_id=incentive.id) }}" class="inline-flex items-center gap-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 px-4 py-2 rounded-lg font-medium transition">
+                    <i class="fas fa-flag-checkered"></i>
+                    Race
+                </a>
+                <a href="{{ url_for('admin_edit_incentive', incentive_id=incentive.id) }}" class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium transition">
+                    <i class="fas fa-edit"></i>
+                    Bewerken
+                </a>
+                <form action="{{ url_for('admin_delete_incentive', incentive_id=incentive.id) }}" method="POST" class="inline" onsubmit="return confirm('Weet je zeker dat je deze incentive wilt verwijderen?');">
+                    <button type="submit" class="inline-flex items-center gap-2 bg-red-100 hover:bg-red-200 text-red-700 px-4 py-2 rounded-lg font-medium transition">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-xl shadow-sm p-12 text-center">
+    <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-trophy text-3xl text-gray-400"></i>
+    </div>
+    <h3 class="text-lg font-medium text-gray-800 mb-2">Geen incentives</h3>
+    <p class="text-gray-600 mb-4">Maak je eerste incentive aan om medewerkers te motiveren.</p>
+    <a href="{{ url_for('admin_add_incentive') }}" class="inline-flex items-center gap-2 bg-[#9bc53d] hover:bg-[#8ab535] text-white px-4 py-2 rounded-lg font-medium transition">
+        <i class="fas fa-plus"></i>
+        Nieuwe Incentive
+    </a>
+</div>
+{% endif %}
+{% endblock %}

@@ -82,6 +82,10 @@
                     <i class="fas fa-question-circle"></i>
                     Questions
                 </a>
+                <a href="{{ url_for('admin_incentives') }}" class="sidebar-link flex items-center gap-3 text-gray-300 hover:text-white p-3 rounded-lg mb-2 hover:bg-gray-700 transition {% if request.endpoint in ['admin_incentives', 'admin_add_incentive', 'admin_edit_incentive'] %}active{% endif %}">
+                    <i class="fas fa-flag-checkered"></i>
+                    Incentives
+                </a>
                 {% endif %}
                 <div class="mt-6 pt-4 border-t border-gray-700 md:hidden">
                     <div class="flex items-center gap-3 text-gray-300 mb-3">

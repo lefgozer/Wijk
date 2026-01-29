@@ -181,6 +181,39 @@ class AnswerPhoto(db.Model):
     content_type = db.Column(db.String(100), nullable=True)
     uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+class Incentive(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+    prize = db.Column(db.String(200), nullable=True)
+    start_date = db.Column(db.Date, nullable=False)
+    end_date = db.Column(db.Date, nullable=False)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    questions = db.relationship('IncentiveQuestion', backref='incentive', lazy=True, cascade='all, delete-orphan')
+    points = db.relationship('IncentivePoint', backref='incentive', lazy=True, cascade='all, delete-orphan')
+
+class IncentiveQuestion(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    incentive_id = db.Column(db.Integer, db.ForeignKey('incentive.id'), nullable=False)
+    question_id = db.Column(db.Integer, db.ForeignKey('question.id'), nullable=False)
+    min_score = db.Column(db.Integer, nullable=False, default=8)
+    points_awarded = db.Column(db.Integer, nullable=False, default=1)
+    
+    question = db.relationship('Question', backref='incentive_questions')
+
+class IncentivePoint(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    incentive_id = db.Column(db.Integer, db.ForeignKey('incentive.id'), nullable=False)
+    worker_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    answer_id = db.Column(db.Integer, db.ForeignKey('answer.id'), nullable=False)
+    points = db.Column(db.Integer, nullable=False)
+    awarded_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    worker = db.relationship('User', backref='incentive_points')
+    answer = db.relationship('Answer', backref='incentive_points')
+
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
@@ -407,6 +440,124 @@ def admin_delete_question(question_id):
     db.session.commit()
     flash('Question deleted successfully!', 'success')
     return redirect(url_for('admin_questions'))
+
+@app.route('/admin/incentives')
+@login_required
+@role_required('admin')
+def admin_incentives():
+    incentives = Incentive.query.order_by(Incentive.created_at.desc()).all()
+    return render_template('admin/incentives.html', incentives=incentives)
+
+@app.route('/admin/incentives/add', methods=['GET', 'POST'])
+@login_required
+@role_required('admin')
+def admin_add_incentive():
+    if request.method == 'POST':
+        name = request.form.get('name')
+        description = request.form.get('description')
+        prize = request.form.get('prize')
+        start_date = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
+        end_date = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
+        
+        incentive = Incentive(
+            name=name,
+            description=description,
+            prize=prize,
+            start_date=start_date,
+            end_date=end_date,
+            is_active=True
+        )
+        db.session.add(incentive)
+        db.session.commit()
+        flash('Incentive aangemaakt!', 'success')
+        return redirect(url_for('admin_edit_incentive', incentive_id=incentive.id))
+    
+    return render_template('admin/add_incentive.html')
+
+@app.route('/admin/incentives/edit/<int:incentive_id>', methods=['GET', 'POST'])
+@login_required
+@role_required('admin')
+def admin_edit_incentive(incentive_id):
+    incentive = Incentive.query.get_or_404(incentive_id)
+    
+    if request.method == 'POST':
+        incentive.name = request.form.get('name')
+        incentive.description = request.form.get('description')
+        incentive.prize = request.form.get('prize')
+        incentive.start_date = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
+        incentive.end_date = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
+        incentive.is_active = request.form.get('is_active') == 'on'
+        db.session.commit()
+        flash('Incentive bijgewerkt!', 'success')
+        return redirect(url_for('admin_incentives'))
+    
+    categories = QuestionCategory.query.order_by(QuestionCategory.display_order).all()
+    questions = Question.query.filter_by(is_active=True).order_by(Question.display_order).all()
+    selected_question_ids = [iq.question_id for iq in incentive.questions]
+    
+    return render_template('admin/edit_incentive.html', 
+                         incentive=incentive, 
+                         categories=categories,
+                         questions=questions,
+                         selected_question_ids=selected_question_ids)
+
+@app.route('/admin/incentives/<int:incentive_id>/questions', methods=['POST'])
+@login_required
+@role_required('admin')
+def admin_incentive_questions(incentive_id):
+    incentive = Incentive.query.get_or_404(incentive_id)
+    
+    IncentiveQuestion.query.filter_by(incentive_id=incentive_id).delete()
+    
+    question_ids = request.form.getlist('question_ids')
+    for qid in question_ids:
+        min_score = int(request.form.get(f'min_score_{qid}', 8))
+        points = int(request.form.get(f'points_{qid}', 1))
+        
+        iq = IncentiveQuestion(
+            incentive_id=incentive_id,
+            question_id=int(qid),
+            min_score=min_score,
+            points_awarded=points
+        )
+        db.session.add(iq)
+    
+    db.session.commit()
+    flash('Incentive vragen bijgewerkt!', 'success')
+    return redirect(url_for('admin_edit_incentive', incentive_id=incentive_id))
+
+@app.route('/admin/incentives/delete/<int:incentive_id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def admin_delete_incentive(incentive_id):
+    incentive = Incentive.query.get_or_404(incentive_id)
+    db.session.delete(incentive)
+    db.session.commit()
+    flash('Incentive verwijderd!', 'success')
+    return redirect(url_for('admin_incentives'))
+
+@app.route('/incentive/<int:incentive_id>/race')
+@login_required
+def incentive_race(incentive_id):
+    incentive = Incentive.query.get_or_404(incentive_id)
+    
+    worker_points = db.session.query(
+        User.id, User.full_name, User.photo_url,
+        db.func.coalesce(db.func.sum(IncentivePoint.points), 0).label('total_points')
+    ).outerjoin(IncentivePoint, db.and_(
+        User.id == IncentivePoint.worker_id,
+        IncentivePoint.incentive_id == incentive_id
+    )).filter(User.role == 'worker')\
+     .group_by(User.id, User.full_name, User.photo_url)\
+     .order_by(db.desc('total_points'))\
+     .all()
+    
+    max_points = max([w.total_points for w in worker_points]) if worker_points and worker_points[0].total_points > 0 else 1
+    
+    return render_template('incentive_race.html', 
+                         incentive=incentive, 
+                         worker_points=worker_points,
+                         max_points=max_points)
 
 @app.route('/planner/customers')
 @login_required
@@ -672,6 +823,32 @@ def inspector_inspect(customer_id):
             db.session.add(team_member)
         
         customer.status = 'inspected'
+        
+        # Calculate incentive points for workers
+        today = datetime.utcnow().date()
+        active_incentives = Incentive.query.filter(
+            Incentive.is_active == True,
+            Incentive.start_date <= today,
+            Incentive.end_date >= today
+        ).all()
+        
+        for incentive in active_incentives:
+            incentive_question_map = {iq.question_id: iq for iq in incentive.questions}
+            
+            answers_for_points = Answer.query.filter_by(inspection_id=inspection.id).all()
+            for answer in answers_for_points:
+                if answer.question_id in incentive_question_map:
+                    iq = incentive_question_map[answer.question_id]
+                    if answer.score_value is not None and answer.score_value >= iq.min_score:
+                        for worker_id in worker_ids:
+                            point = IncentivePoint(
+                                incentive_id=incentive.id,
+                                worker_id=int(worker_id),
+                                answer_id=answer.id,
+                                points=iq.points_awarded
+                            )
+                            db.session.add(point)
+        
         db.session.commit()
         
         flash('Inspectie succesvol opgeslagen!', 'success')
